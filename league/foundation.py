@@ -31,6 +31,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import signal
 import subprocess
 import sys
@@ -96,7 +97,7 @@ class Foundation:
         # shell's GPUs and runs on the first, as in the paper's campaigns.
         self.gpus = [g.strip() for g in os.environ.get("LEAGUE_GPUS", "").split(",") if g.strip()]
         self.gpu_jobs = dict.fromkeys(self.gpus, 0)
-        self.next_gpu = 0
+        self.gpu_choice = random.Random()  # placement only, never a result
 
     # State and subprocesses
     def save(self, **fields):
@@ -160,16 +161,15 @@ class Foundation:
         return time.time() - started
 
     def take_gpu(self):
-        """The LEAGUE_GPUS entry that runs the fewest of this campaign's jobs, taking turns
-        among ties; None when LEAGUE_GPUS is unset."""
+        """A LEAGUE_GPUS entry among those running the fewest of this campaign's jobs, drawn at
+        random so that campaigns started together do not pile onto the same GPU; None when
+        LEAGUE_GPUS is unset."""
         if not self.gpus:
             return None
         with self.lock:
-            n = len(self.gpus)
-            turn = [self.gpus[(self.next_gpu + i) % n] for i in range(n)]
-            gpu = min(turn, key=self.gpu_jobs.get)
+            fewest = min(self.gpu_jobs.values())
+            gpu = self.gpu_choice.choice([g for g in self.gpus if self.gpu_jobs[g] == fewest])
             self.gpu_jobs[gpu] += 1
-            self.next_gpu = (self.gpus.index(gpu) + 1) % n
             return gpu
 
     def release_gpu(self, gpu):
