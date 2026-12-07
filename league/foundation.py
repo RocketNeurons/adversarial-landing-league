@@ -9,8 +9,9 @@
 Each stage runs its trials (a Protein sweep, or one fixed configuration), confirms
 the best on more episodes, retrains the best configurations with new seeds and
 freezes one winner in results/stage-<stage>.json before the next stage starts.
-Up to `slots` training jobs run at once on one GPU; every job is a subprocess of
-league.train (or of PufferLib's native trainer for stage 1).
+Up to `slots` training jobs run at once on one GPU, or spread over the GPUs listed in
+LEAGUE_GPUS; every job is a subprocess of league.train (or of PufferLib's native
+trainer for stage 1).
 
     python -m league.foundation --config configs/foundation.json --name foundation
 
@@ -91,6 +92,11 @@ class Foundation:
         self.env = os.environ.copy()
         self.env.update(PYTHONPATH=f"{REPO}{os.pathsep}{PUFFERLIB}", PYTHONUNBUFFERED="1",
                         OMP_NUM_THREADS="1")
+        # LEAGUE_GPUS=0,1,2 spreads the jobs over these GPUs. Unset, every job sees the
+        # shell's GPUs and runs on the first, as in the paper's campaigns.
+        self.gpus = [g.strip() for g in os.environ.get("LEAGUE_GPUS", "").split(",") if g.strip()]
+        self.gpu_jobs = dict.fromkeys(self.gpus, 0)
+        self.next_gpu = 0
 
     # State and subprocesses
     def save(self, **fields):
@@ -113,15 +119,24 @@ class Foundation:
         log.parent.mkdir(exist_ok=True)
         self.event("job_started", job=key, attempt=attempt, log=str(log))
         started = time.time()
-        with log.open("a") as f:
-            f.write(json.dumps({"command": command}) + "\n")
-            f.flush()
-            env = dict(self.env, PYTHONPATH=str(pythonpath)) if pythonpath else self.env
-            process = subprocess.Popen(command, cwd=cwd or REPO, env=env, stdout=f,
-                                       stderr=subprocess.STDOUT, start_new_session=True)
+        gpu = self.take_gpu()
+        try:
+            with log.open("a") as f:
+                f.write(json.dumps({"command": command}) + "\n")
+                f.flush()
+                env = dict(self.env, PYTHONPATH=str(pythonpath)) if pythonpath else self.env
+                if gpu is not None:
+                    env = dict(env, CUDA_VISIBLE_DEVICES=gpu)
+                process = subprocess.Popen(command, cwd=cwd or REPO, env=env, stdout=f,
+                                           stderr=subprocess.STDOUT, start_new_session=True)
+        except BaseException:
+            self.release_gpu(gpu)
+            raise
         with self.lock:
             self.processes[key] = process
             self.state["active"][key] = dict(pid=process.pid, log=str(log), started=started)
+            if gpu is not None:
+                self.state["active"][key]["gpu"] = gpu
         self.save()
         try:
             while process.poll() is None:
@@ -134,6 +149,7 @@ class Foundation:
             self._kill(process)
             raise
         finally:
+            self.release_gpu(gpu)
             with self.lock:
                 self.processes.pop(key, None)
                 self.state["active"].pop(key, None)
@@ -142,6 +158,24 @@ class Foundation:
             text = log.read_bytes()[-6000:].decode(errors="replace")[-3000:]
             raise JobFailure(f"Exit {process.returncode}: {text}")
         return time.time() - started
+
+    def take_gpu(self):
+        """The LEAGUE_GPUS entry that runs the fewest of this campaign's jobs, taking turns
+        among ties; None when LEAGUE_GPUS is unset."""
+        if not self.gpus:
+            return None
+        with self.lock:
+            n = len(self.gpus)
+            turn = [self.gpus[(self.next_gpu + i) % n] for i in range(n)]
+            gpu = min(turn, key=self.gpu_jobs.get)
+            self.gpu_jobs[gpu] += 1
+            self.next_gpu = (self.gpus.index(gpu) + 1) % n
+            return gpu
+
+    def release_gpu(self, gpu):
+        if gpu is not None:
+            with self.lock:
+                self.gpu_jobs[gpu] -= 1
 
     @staticmethod
     def _kill(process):
