@@ -1,0 +1,826 @@
+diff --git a/build.sh b/build.sh
+index 0a466475..1a5707f5 100755
+--- a/build.sh
++++ b/build.sh
+@@ -191,10 +191,31 @@ if [ -z "$CUDNN_LFLAG" ]; then
+     CUDNN_LFLAG=$(python -c "import nvidia.cudnn, os; print('-L' + os.path.join(nvidia.cudnn.__path__[0], 'lib'))" 2>/dev/null || echo "")
+ fi
+ 
++NCCL_IFLAG=""
++NCCL_LFLAG=""
++for dir in /usr/local/cuda/include /usr/include; do
++    if [ -f "$dir/nccl.h" ]; then
++        NCCL_IFLAG="-I$dir"
++        break
++    fi
++done
++for dir in /usr/local/cuda/lib64 /usr/lib/x86_64-linux-gnu; do
++    if [ -f "$dir/libnccl.so" ]; then
++        NCCL_LFLAG="-L$dir"
++        break
++    fi
++done
++if [ -z "$NCCL_IFLAG" ]; then
++    NCCL_IFLAG=$(python -c "import nvidia.nccl, os; print('-I' + os.path.join(nvidia.nccl.__path__[0], 'include'))" 2>/dev/null || echo "")
++fi
++if [ -z "$NCCL_LFLAG" ]; then
++    NCCL_LFLAG=$(python -c "import nvidia.nccl, os; print('-L' + os.path.join(nvidia.nccl.__path__[0], 'lib'))" 2>/dev/null || echo "")
++fi
++
+ export CCACHE_DIR="${CCACHE_DIR:-$HOME/.ccache}"
+ export CCACHE_BASEDIR="$(pwd)"
+ export CCACHE_COMPILERCHECK=content
+-NVCC="ccache $CUDA_HOME/bin/nvcc"
++NVCC="${NVCC:-$(command -v ccache >/dev/null && echo "ccache $CUDA_HOME/bin/nvcc" || echo "$CUDA_HOME/bin/nvcc")}"
+ CC="${CC:-$(command -v ccache >/dev/null && echo 'ccache clang' || echo 'clang')}"
+ ARCH=${NVCC_ARCH:-native}
+ 
+@@ -237,20 +258,30 @@ if [ -z "$MODE" ]; then
+         -Xcompiler=-D_GLIBCXX_USE_CXX11_ABI=1 \
+         -Xcompiler=-DNPY_NO_DEPRECATED_API=NPY_1_7_API_VERSION \
+         -Xcompiler=-DPLATFORM_DESKTOP \
+-        -std=c++17 \
++        -std=c++20 \
+         -I. -Isrc \
+         -I$PYTHON_INCLUDE -I$PYBIND_INCLUDE -I$NUMPY_INCLUDE \
+-        -I$CUDA_HOME/include $CUDNN_IFLAG -I$RAYLIB_NAME/include \
++        -I$CUDA_HOME/include $CUDNN_IFLAG $NCCL_IFLAG -I$RAYLIB_NAME/include \
+         -Xcompiler=-fopenmp \
+         -DOBS_TENSOR_T=$OBS_TENSOR_T \
+         -DENV_NAME=$ENV \
+         $PRECISION $NVCC_OPT \
+         src/bindings.cu -o build/bindings.o
+ 
++    # Build rpaths for runtime library discovery from Python packages
++    TORCH_RPATH=$(python -c "import torch, os; print(os.path.join(os.path.dirname(torch.__file__), 'lib'))" 2>/dev/null || echo "")
++    NCCL_RPATH=$(python -c "import nvidia.nccl, os; print(os.path.join(nvidia.nccl.__path__[0], 'lib'))" 2>/dev/null || echo "")
++    CUDNN_RPATH=$(python -c "import nvidia.cudnn, os; print(os.path.join(nvidia.cudnn.__path__[0], 'lib'))" 2>/dev/null || echo "")
++    RPATH_FLAGS=()
++    for rpath in "$CUDA_HOME/lib64" "$TORCH_RPATH" "$NCCL_RPATH" "$CUDNN_RPATH"; do
++        [ -n "$rpath" ] && RPATH_FLAGS+=("-Wl,-rpath,$rpath")
++    done
++
+     LINK_CMD=(
+         ${CXX:-g++} -shared -fPIC -fopenmp
+         build/bindings.o "$STATIC_LIB" "$RAYLIB_A"
+-        -L$CUDA_HOME/lib64 $CUDNN_LFLAG
++        -L$CUDA_HOME/lib64 $CUDNN_LFLAG $NCCL_LFLAG
++        "${RPATH_FLAGS[@]}"
+         -lcudart -lnccl -lnvidia-ml -lcublas -lcusolver -lcurand -lcudnn
+         $OMP_LIB $LINK_OPT
+         "${SHARED_LDFLAGS[@]}"
+@@ -264,7 +295,7 @@ elif [ "$MODE" = "cpu" ]; then
+     ${CXX:-g++} -c -fPIC -fopenmp \
+         -D_GLIBCXX_USE_CXX11_ABI=1 \
+         -DPLATFORM_DESKTOP \
+-        -std=c++17 \
++        -std=c++20 \
+         -I. -Isrc \
+         -I$PYTHON_INCLUDE -I$PYBIND_INCLUDE \
+         -DOBS_TENSOR_T=$OBS_TENSOR_T \
+@@ -283,7 +314,7 @@ elif [ "$MODE" = "cpu" ]; then
+ 
+ elif [ "$MODE" = "profile" ]; then
+     echo "Compiling profile binary ($ARCH)..."
+-    $NVCC $NVCC_OPT -arch=$ARCH -std=c++17 \
++    $NVCC $NVCC_OPT -arch=$ARCH -std=c++20 \
+         -I. -Isrc -I$SRC_DIR -Ivendor \
+         -I$CUDA_HOME/include $CUDNN_IFLAG -I$RAYLIB_NAME/include \
+         -DOBS_TENSOR_T=$OBS_TENSOR_T \
+diff --git a/config/default.ini b/config/default.ini
+index fd53bf7d..b5c0ff2d 100644
+--- a/config/default.ini
++++ b/config/default.ini
+@@ -69,151 +69,9 @@ metric = score
+ metric_distribution = linear
+ goal = maximize
+ max_suggestion_cost = 3600
+-max_runs = 1200
++max_runs = 250
+ gpus = 0
+ downsample = 5
+ use_gpu = True
+ prune_pareto = True
+ early_stop_quantile = 0.3
+-
+-[sweep.train.total_timesteps]
+-distribution = log_normal
+-min = 3e7
+-max = 1e11
+-scale = time
+-
+-[sweep.policy.hidden_size]
+-distribution = uniform_pow2
+-min = 32
+-max = 1024
+-scale = auto
+-
+-[sweep.policy.num_layers]
+-distribution = uniform
+-min = 1
+-max = 8
+-scale = auto
+-
+-[sweep.vec.total_agents]
+-distribution = uniform_pow2
+-min = 256
+-max = 16384
+-scale = auto
+-
+-[sweep.vec.num_buffers]
+-distribution = uniform
+-min = 1
+-max = 8
+-scale = auto
+-
+-[sweep.train.horizon]
+-distribution = uniform_pow2
+-min = 8
+-max = 1024
+-scale = auto
+-
+-[sweep.train.minibatch_size]
+-distribution = uniform_pow2
+-min = 4096
+-max = 65536
+-scale = auto
+-
+-[sweep.train.learning_rate]
+-distribution = log_normal
+-min = 0.00001
+-max = 0.1
+-scale = 0.5
+-
+-[sweep.train.ent_coef]
+-distribution = log_normal
+-min = 0.00001
+-max = 0.2
+-scale = auto
+-
+-[sweep.train.gamma]
+-distribution = logit_normal
+-min = 0.8
+-max = 0.9999
+-scale = auto
+-
+-[sweep.train.gae_lambda]
+-distribution = logit_normal
+-min = 0.2
+-#min = 0.6
+-max = 0.995
+-scale = auto
+-
+-[sweep.train.vtrace_rho_clip]
+-distribution = uniform
+-min = 0.1
+-max = 5.0
+-scale = auto
+-
+-[sweep.train.vtrace_c_clip]
+-distribution = uniform
+-min = 0.1
+-max = 5.0
+-scale = auto
+-
+-[sweep.train.replay_ratio]
+-distribution = uniform
+-min = 0.25
+-max = 4.0
+-scale = auto
+-
+-[sweep.train.clip_coef]
+-distribution = uniform
+-# Lower clip is sometimes better but less stable
+-min = 0.01
+-max = 1.0
+-scale = auto
+-
+-# Optimal vf clip can be lower than 0.1,
+-# but this results in jank unstable runs
+-[sweep.train.vf_clip_coef]
+-distribution = uniform
+-min = 0.01
+-max = 5.0
+-scale = auto
+-
+-[sweep.train.vf_coef]
+-distribution = uniform
+-min = 0.1
+-max = 5.0
+-scale = auto
+-
+-[sweep.train.max_grad_norm]
+-distribution = uniform
+-min = 0.1
+-max = 5.0
+-scale = auto
+-
+-[sweep.train.beta1]
+-distribution = logit_normal
+-min = 0.5
+-max = 0.999
+-scale = auto
+-
+-[sweep.train.beta2]
+-distribution = logit_normal
+-min = 0.9
+-max = 0.99999
+-scale = auto
+-
+-[sweep.train.eps]
+-distribution = log_normal
+-min = 1e-14
+-max = 1e-4
+-scale = auto
+-
+-[sweep.train.prio_alpha]
+-distribution = uniform 
+-min = 0.0
+-max = 1.0
+-scale = auto
+-
+-[sweep.train.prio_beta0]
+-distribution = uniform 
+-min = 0.0
+-max = 1.0
+-scale = auto
+diff --git a/pufferlib/pufferl.py b/pufferlib/pufferl.py
+index 8fc0c03a..9fd353ba 100644
+--- a/pufferlib/pufferl.py
++++ b/pufferlib/pufferl.py
+@@ -173,6 +173,24 @@ def _resolve_backend(args):
+     if args.get('slowly'):
+         from pufferlib.torch_pufferl import PuffeRL
+         return PuffeRL
++
++    torch_cfg = args.get('torch', {})
++    encoder_name = torch_cfg.get('encoder', 'DefaultEncoder')
++    network_name = torch_cfg.get('network', 'MinGRU')
++    decoder_name = torch_cfg.get('decoder', 'DefaultDecoder')
++    if (
++        encoder_name != 'DefaultEncoder'
++        or network_name != 'MinGRU'
++        or decoder_name != 'DefaultDecoder'
++    ):
++        # Native backend uses the compiled policy stack (MinGRU + native encoder/decoder).
++        # It does not consume Python [torch] architecture classes unless --slowly is enabled.
++        print(
++            'WARNING: Running native backend (no --slowly). '
++            f'Ignoring [torch] network={network_name}, encoder={encoder_name}, decoder={decoder_name}. '
++            'Use --slowly to run Python policy classes, or implement/register a native C++ encoder/network '
++            f'for env {args["env_name"]}.'
++        )
+     return _C
+ 
+ def _train_worker(args):
+@@ -219,6 +237,12 @@ def _train(env_name, args, sweep_obj=None, result_queue=None, verbose=False):
+ 
+     args.pop('nccl_id', None)
+     model_size = pufferl.num_params()
++
++    load_path = args.get('load_model_path')
++    if load_path is not None:
++        backend.load_weights(pufferl, load_path)
++        print(f'Loaded weights from {load_path}')
++
+     if verbose:
+         flat_logs = dict(unroll_nested_dict(backend.log(pufferl)))
+         print_dashboard(args, model_size, flat_logs, clear=True)
+@@ -310,7 +334,8 @@ def _train(env_name, args, sweep_obj=None, result_queue=None, verbose=False):
+         wandb.run.finish()
+ 
+     if result_queue is not None:
+-        result_queue.put((args['gpu_id'], metrics['env/score'], metrics['uptime'], metrics['agent_steps']))
++        target_key = f'env/{args["sweep"]["metric"]}'
++        result_queue.put((args['gpu_id'], metrics[target_key], metrics['uptime'], metrics['agent_steps']))
+ 
+ def train(env_name, args=None, gpus=None, **kwargs):
+     args = args or load_config(env_name)
+@@ -340,7 +365,12 @@ def sweep(env_name, args=None, pareto=False):
+     '''Train entry point. Handles single-GPU, multi-GPU DDP, and sweeps.'''
+     args = args or load_config(env_name)
+     exp_gpus = args['train']['gpus']
+-    sweep_gpus = args['sweep']['gpus'] or len(os.listdir('/proc/driver/nvidia/gpus'))
++    try:
++        _nvidia_gpu_count = len(os.listdir('/proc/driver/nvidia/gpus'))
++    except FileNotFoundError:
++        import torch
++        _nvidia_gpu_count = torch.cuda.device_count() or 1
++    sweep_gpus = args['sweep']['gpus'] or _nvidia_gpu_count
+     args['vec']['num_threads'] //= (sweep_gpus // exp_gpus)
+     args['no_model_upload'] = True
+ 
+@@ -358,6 +388,9 @@ def sweep(env_name, args=None, pareto=False):
+     ts_config = sweep_config.get('train', {}).get('total_timesteps', {'min': ts_default, 'max': ts_default})
+     
+     all_timesteps = np.geomspace(ts_config['min'], ts_config['max'], sweep_gpus)
++    # With a fixed budget, wall-clock "cost" only differs by noise; a constant
++    # keeps Protein's cost weighting from steering suggestions at random.
++    fixed_budget = 'total_timesteps' not in sweep_config.get('train', {})
+     result_queue = mp.get_context('spawn').Queue()
+ 
+     active = {}
+@@ -369,12 +402,12 @@ def sweep(env_name, args=None, pareto=False):
+ 
+             if not scores:
+                 sweep_obj.observe(done_args, 0, 0, is_failure=True)
+-            else:
+-                completed += 1
++                continue
+ 
++            completed += 1
+             for s, c, t in zip(scores, costs, timesteps):
+                 done_args['train']['total_timesteps'] = t
+-                sweep_obj.observe(done_args, s, c, is_failure=False)
++                sweep_obj.observe(done_args, s, 1.0 if fixed_budget else c, is_failure=False)
+ 
+         idx = completed + len(active)
+         if idx >= num_experiments:
+@@ -383,7 +416,7 @@ def sweep(env_name, args=None, pareto=False):
+         # TODO: only 1 per sweep etc
+         gpu_id = next(i for i in range(sweep_gpus) if i not in active)
+         timestep_total = all_timesteps[gpu_id] if pareto else None
+-        if idx > 1: # First experiment uses defaults
++        if idx > 0: # First experiment uses defaults
+             sweep_obj.suggest(args, fixed_total_timesteps=timestep_total)
+ 
+         try:
+@@ -398,6 +431,8 @@ def sweep(env_name, args=None, pareto=False):
+         train(env_name, exp_args, range(gpu_id, gpu_id + exp_gpus),
+             sweep_obj=sweep_obj, result_queue=result_queue)
+ 
++    return sweep_obj
++
+ def eval(env_name, args=None, load_path=None):
+     '''Evaluate a trained policy. Supports both native and --slowly torch backends.'''
+     args = args or load_config(env_name)
+@@ -421,9 +456,20 @@ def eval(env_name, args=None, load_path=None):
+         backend.load_weights(pufferl, load_path)
+         print(f'Loaded weights from {load_path}')
+ 
++    reset_interval = int(args.get('recurrent_reset_interval', 0))
++    reset_policy_state = getattr(backend, 'reset_policy_state', None)
++    if reset_interval and reset_policy_state is None:
++        raise RuntimeError(
++            'This backend cannot honor recurrent_reset_interval during eval'
++        )
++
++    eval_step = 0
+     while True:
++        if reset_interval and eval_step % reset_interval == 0:
++            reset_policy_state(pufferl)
+         backend.render(pufferl, 0)
+         backend.rollouts(pufferl)
++        eval_step += 1
+ 
+     backend.close(pufferl)
+ 
+diff --git a/pufferlib/sweep.py b/pufferlib/sweep.py
+index 1212d8e1..74e0041c 100644
+--- a/pufferlib/sweep.py
++++ b/pufferlib/sweep.py
+@@ -45,6 +45,8 @@ def default_tensor_dtype(dtype):
+ 
+ class Space:
+     def __init__(self, min, max, scale, is_integer=False):
++        if min >= max:
++            raise ValueError(f'Invalid sweep bounds: min ({min}) must be less than max ({max})')
+         self.min = min
+         self.max = max
+         self.scale = scale
+@@ -79,6 +81,11 @@ class Pow2(Space):
+             scale = 0.5
+             #scale = 2 / (np.log2(max) - np.log2(min))
+ 
++        if min <= 0 or max <= 0:
++            raise ValueError(
++                f'uniform_pow2 sweep bounds must be > 0, got min={min}, max={max}'
++            )
++
+         super().__init__(min, max, scale, is_integer)
+ 
+     def normalize(self, value):
+@@ -103,11 +110,17 @@ class Log(Space):
+         elif scale == 'auto':
+             scale = 0.5
+ 
++        if min <= 0 or max <= 0:
++            raise ValueError(
++                f'log_normal sweep bounds must be > 0, got min={min}, max={max}'
++            )
++
+         super().__init__(min, max, scale, is_integer)
+ 
+     def normalize(self, value):
+         #assert isinstance(value, (int, float))
+         #assert value != 0.0
++        value = max(self.min, min(self.max, value))  # clamp: handles defaults outside sweep range
+         zero_one = (math.log(value, self.base) - math.log(self.min, self.base))/(math.log(self.max, self.base) - math.log(self.min, self.base))
+         return 2*zero_one - 1
+ 
+@@ -126,6 +139,12 @@ class Logit(Space):
+         if scale == 'auto':
+             scale = 0.5
+ 
++        if not (0 <= min < max < 1):
++            raise ValueError(
++                'logit_normal sweep bounds must satisfy 0 <= min < max < 1, '
++                f'got min={min}, max={max}'
++            )
++
+         super().__init__(min, max, scale, is_integer)
+ 
+     def normalize(self, value):
+diff --git a/src/bindings.cu b/src/bindings.cu
+index 4469cb51..00c9c93b 100644
+--- a/src/bindings.cu
++++ b/src/bindings.cu
+@@ -2,7 +2,9 @@
+ 
+ #include <pybind11/pybind11.h>
+ #include <pybind11/stl.h>
++#include "seed_config.h"
+ #include "pufferlib.cu"
++#include "lane_log_bindings.h"
+ 
+ #define _PUFFER_STRINGIFY(x) #x
+ #define PUFFER_STRINGIFY(x) _PUFFER_STRINGIFY(x)
+@@ -129,6 +131,15 @@ void render(pybind11::object pufferl_obj, int env_id) {
+     static_vec_render(pufferl.vec, env_id);
+ }
+ 
++void reset_policy_state(pybind11::object pufferl_obj) {
++    PuffeRL& pufferl = pufferl_obj.cast<PuffeRL&>();
++    pybind11::gil_scoped_release no_gil;
++    for (int i = 0; i < pufferl.hypers.num_buffers; i++) {
++        puf_zero(&pufferl.buffer_states[i], pufferl.default_stream);
++    }
++    cudaStreamSynchronize(pufferl.default_stream);
++}
++
+ void rollouts(pybind11::object pufferl_obj) {
+     PuffeRL& pufferl = pufferl_obj.cast<PuffeRL&>();
+     pybind11::gil_scoped_release no_gil;
+@@ -180,26 +191,28 @@ void save_weights(pybind11::object pufferl_obj, const std::string& path) {
+ 
+ void load_weights(pybind11::object pufferl_obj, const std::string& path) {
+     PuffeRL& pufferl = pufferl_obj.cast<PuffeRL&>();
+-    int64_t nbytes = numel(pufferl.master_weights.shape) * sizeof(float);
++    int64_t storage_nbytes = numel(pufferl.master_weights.shape) * sizeof(float);
++    int64_t legacy_nbytes = pufferl.params_alloc.total_elems * sizeof(float);
+     FILE* f = fopen(path.c_str(), "rb");
+     if (!f) throw std::runtime_error("Failed to open " + path + " for reading");
+     // Verify file size matches
+     fseek(f, 0, SEEK_END);
+     long file_size = ftell(f);
+     fseek(f, 0, SEEK_SET);
+-    if (file_size != nbytes) {
++    if (file_size != storage_nbytes && file_size != legacy_nbytes) {
+         fclose(f);
+         throw std::runtime_error("Weight file size mismatch: expected " +
+-            std::to_string(nbytes) + " bytes, got " + std::to_string(file_size));
++            std::to_string(storage_nbytes) + " bytes (or legacy " +
++            std::to_string(legacy_nbytes) + "), got " + std::to_string(file_size));
+     }
+-    std::vector<char> buf(nbytes);
+-    size_t nread = fread(buf.data(), 1, nbytes, f);
+-    if ((int64_t)nread != nbytes) {
++    std::vector<char> buf(file_size);
++    size_t nread = fread(buf.data(), 1, file_size, f);
++    if ((long)nread != file_size) {
+         fclose(f);
+         throw std::runtime_error("Failed to read weight file");
+     }
+     fclose(f);
+-    cudaMemcpy(pufferl.master_weights.data, buf.data(), nbytes, cudaMemcpyHostToDevice);
++    cudaMemcpy(pufferl.master_weights.data, buf.data(), file_size, cudaMemcpyHostToDevice);
+     if (USE_BF16) {
+         int n = numel(pufferl.param_puf.shape);
+         cast<<<grid_size(n), BLOCK_SIZE, 0, pufferl.default_stream>>>(
+@@ -266,7 +279,7 @@ struct VecEnv {
+ 
+ std::unique_ptr<VecEnv> create_vec(py::dict args, int gpu) {
+     py::dict vec_kwargs = args["vec"].cast<py::dict>();
+-    py::dict env_kwargs = args["env"].cast<py::dict>();
++    py::dict env_kwargs = seeded_environment_config(args);
+ 
+     int total_agents = (int)get_config(vec_kwargs, "total_agents");
+     int num_buffers  = (int)get_config(vec_kwargs, "num_buffers");
+@@ -337,7 +350,7 @@ void vec_close(VecEnv& ve) {
+ std::unique_ptr<PuffeRL> create_pufferl(py::dict args) {
+     py::dict train_kwargs = args["train"].cast<py::dict>();
+     py::dict vec_kwargs = args["vec"].cast<py::dict>();
+-    py::dict env_kwargs = args["env"].cast<py::dict>();
++    py::dict env_kwargs = seeded_environment_config(args);
+     py::dict policy_kwargs = args["policy"].cast<py::dict>();
+ 
+     HypersT hypers;
+@@ -410,6 +423,8 @@ std::unique_ptr<PuffeRL> create_pufferl(py::dict args) {
+ }
+ 
+ PYBIND11_MODULE(_C, m) {
++    m.attr("sixdof_cohort_seed_api") = 1;
++    m.attr("lane_log_api") = 1;
+     // Multi-GPU: generate NCCL unique ID (call on rank 0, pass bytes to all ranks)
+     m.def("get_nccl_id", []() {
+         ncclUniqueId id;
+@@ -461,6 +476,7 @@ PYBIND11_MODULE(_C, m) {
+     m.def("eval_log", &puf_eval_log);
+     m.def("render", &render);
+     m.def("rollouts", &rollouts);
++    m.def("reset_policy_state", &reset_policy_state);
+     m.def("train", &train);
+     m.def("close", &puf_close);
+     m.def("save_weights", &save_weights);
+@@ -553,6 +569,9 @@ PYBIND11_MODULE(_C, m) {
+         .def("cpu_step", &cpu_vec_step_py)
+         .def("render", [](VecEnv& ve, int env_id) { static_vec_render(ve.vec, env_id); })
+         .def("log",   &vec_log)
++        .def("log_lanes", [](VecEnv& ve, const std::vector<int>& lanes) {
++            return read_lane_logs(ve.vec, lanes);
++        })
+         .def("close", &vec_close);
+ 
+     m.def("create_pufferl", &create_pufferl);
+@@ -565,6 +584,6 @@ PYBIND11_MODULE(_C, m) {
+         .def_readonly("global_step", &PuffeRL::global_step)
+         .def_readonly("last_log_time", &PuffeRL::last_log_time)
+         .def("num_params", [](PuffeRL& self) -> int64_t {
+-            return numel(self.master_weights.shape);
++            return self.params_alloc.total_elems;
+         });
+ }
+diff --git a/src/bindings_cpu.cpp b/src/bindings_cpu.cpp
+index 5ba4dc81..1d12cb3f 100644
+--- a/src/bindings_cpu.cpp
++++ b/src/bindings_cpu.cpp
+@@ -6,6 +6,8 @@
+ #define _PUFFER_STRINGIFY(x) #x
+ #define PUFFER_STRINGIFY(x) _PUFFER_STRINGIFY(x)
+ #include <cstring>
++#include "seed_config.h"
++#include "lane_log_bindings.h"
+ 
+ // vecenv.h header section gives us StaticVec, Dict, cudaStream_t typedef
+ #include "vecenv.h"
+@@ -102,7 +104,7 @@ struct VecEnv {
+ static std::unique_ptr<VecEnv> create_vec(py::dict args, int gpu = 0) {
+     (void)gpu;
+     py::dict vec_kwargs = args["vec"].cast<py::dict>();
+-    py::dict env_kwargs = args["env"].cast<py::dict>();
++    py::dict env_kwargs = seeded_environment_config(args);
+     int total_agents = (int)get_config(vec_kwargs, "total_agents");
+     int num_buffers = (int)get_config(vec_kwargs, "num_buffers");
+     Dict* vec_dict = py_dict_to_c_dict(vec_kwargs);
+@@ -161,6 +163,8 @@ static void vec_close(VecEnv& ve) {
+ // ============================================================================
+ 
+ PYBIND11_MODULE(_C, m) {
++    m.attr("sixdof_cohort_seed_api") = 1;
++    m.attr("lane_log_api") = 1;
+     m.attr("precision_bytes") = 4;
+     m.attr("env_name") = PUFFER_STRINGIFY(ENV_NAME);
+     m.attr("gpu") = 0;
+@@ -183,5 +187,8 @@ PYBIND11_MODULE(_C, m) {
+         .def("cpu_step", &cpu_vec_step_py)
+         .def("render", [](VecEnv& ve, int env_id) { static_vec_render(ve.vec, env_id); })
+         .def("log", &vec_log)
++        .def("log_lanes", [](VecEnv& ve, const std::vector<int>& lanes) {
++            return read_lane_logs(ve.vec, lanes);
++        })
+         .def("close", &vec_close);
+ }
+diff --git a/src/kernels.cu b/src/kernels.cu
+index d7c74ab7..646c25bb 100644
+--- a/src/kernels.cu
++++ b/src/kernels.cu
+@@ -143,7 +143,7 @@ __device__ __inline__ float fast_sigmoid(float x) {
+     return fminf(1.0f, fmaxf(0.0f, (fast_tanh(x * 0.5f) + 1.0f) * 0.5f));
+ }
+ 
+-__device__ __forceinline__ float lerp(float a, float b, float w) {
++__device__ __forceinline__ float puff_lerp(float a, float b, float w) {
+     float diff = b - a;
+     return (fabsf(w) < 0.5f) ? a + w * diff : b - diff * (1.0f - w);
+ }
+@@ -387,6 +387,7 @@ struct AllocEntry {
+     void** data_ptr;    // address of the tensor's data field
+     int64_t* shape;     // pointer to the tensor's shape array
+     int elem_size;      // sizeof element type
++    long byte_offset;   // aligned offset within the allocator storage
+ };
+ 
+ struct Allocator {
+@@ -398,12 +399,12 @@ struct Allocator {
+ };
+ 
+ static void alloc_register_impl(Allocator* alloc, void** data_ptr, int64_t* shape, int elem_size) {
++    long byte_offset = (alloc->total_bytes + 15) & ~15;
+     alloc->regs = (AllocEntry*)realloc(alloc->regs, (alloc->num_regs + 1) * sizeof(AllocEntry));
+-    alloc->regs[alloc->num_regs++] = {data_ptr, shape, elem_size};
++    alloc->regs[alloc->num_regs++] = {data_ptr, shape, elem_size, byte_offset};
+     int64_t n = numel(shape);
+     alloc->total_elems += n;
+-    alloc->total_bytes = (alloc->total_bytes + 15) & ~15;
+-    alloc->total_bytes += n * elem_size;
++    alloc->total_bytes = byte_offset + n * elem_size;
+ }
+ void alloc_register(Allocator* a, PrecisionTensor* t) {
+     alloc_register_impl(a, (void**)&t->data, t->shape, sizeof(precision_t));
+@@ -423,11 +424,9 @@ cudaError_t alloc_create(Allocator* alloc) {
+     cudaError_t err = cudaMalloc(&alloc->mem, alloc->total_bytes);
+     if (err != cudaSuccess) return err;
+     cudaMemset(alloc->mem, 0, alloc->total_bytes);
+-    long offset = 0;
+     for (int i = 0; i < alloc->num_regs; i++) {
+-        offset = (offset + 15) & ~15;
+-        *alloc->regs[i].data_ptr = (char*)alloc->mem + offset;
+-        offset += numel(alloc->regs[i].shape) * alloc->regs[i].elem_size;
++        AllocEntry& entry = alloc->regs[i];
++        *entry.data_ptr = (char*)alloc->mem + entry.byte_offset;
+     }
+     return cudaSuccess;
+ }
+diff --git a/src/lane_log_bindings.h b/src/lane_log_bindings.h
+new file mode 100644
+index 00000000..e6dbb3ce
+--- /dev/null
++++ b/src/lane_log_bindings.h
+@@ -0,0 +1,24 @@
++#pragma once
++#include <pybind11/pybind11.h>
++#include <pybind11/stl.h>
++#include "vecenv.h"
++
++inline pybind11::list read_lane_logs(StaticVec* vec, const std::vector<int>& lanes) {
++    namespace py = pybind11;
++    py::list records;
++    for (int lane : lanes) {
++        Dict* out = create_dict(64);
++        if (!static_vec_lane_log(vec, lane, out)) {
++            free(out->items);
++            free(out);
++            throw py::value_error("Lane logs require a valid single-agent environment lane");
++        }
++        py::dict row;
++        for (int i = 0; i < out->size; ++i)
++            row[py::str(out->items[i].key)] = out->items[i].value;
++        records.append(row);
++        free(out->items);
++        free(out);
++    }
++    return records;
++}
+diff --git a/src/models.cu b/src/models.cu
+index 2ba14caa..488d9845 100644
+--- a/src/models.cu
++++ b/src/models.cu
+@@ -126,7 +126,7 @@ __global__ void mingru_gate(precision_t* out, precision_t* next_state,
+     // mingru_gate computation
+     float gate_sigmoid = sigmoid(gate);
+     float hidden_tilde = (hidden >= 0.0f) ? hidden + 0.5f : fast_sigmoid(hidden);
+-    float mingru_out = lerp(state, hidden_tilde, gate_sigmoid);
++    float mingru_out = puff_lerp(state, hidden_tilde, gate_sigmoid);
+ 
+     // next_state is mingru_out (for recurrence)
+     next_state[idx] = from_float(mingru_out);
+diff --git a/src/muon.cu b/src/muon.cu
+index 1665dcf1..bdcd76c6 100644
+--- a/src/muon.cu
++++ b/src/muon.cu
+@@ -113,7 +113,7 @@ void muon_init(Muon* m, Allocator* param_alloc, double lr_val,
+     m->nccl_comm = nullptr;
+     m->world_size = 1;
+     m->max_M = 0; m->max_N = 0;
+-    long n = param_alloc->total_elems;
++    long n = param_alloc->total_bytes / sizeof(precision_t);
+     m->lr_puf =         {.shape = {1}};
+     m->lr_derived_puf = {.shape = {2}};
+     m->mb_puf =         {.shape = {n}};
+@@ -175,9 +175,9 @@ void muon_step(Muon* m, FloatTensor weights, PrecisionTensor grads, float max_gr
+     muon_nesterov<<<grid_size(numel(m->mb_puf.shape)), BLOCK_SIZE, 0, stream>>>(
+         m->mb_puf.data, grads.data, (float)m->momentum, numel(m->mb_puf.shape));
+ 
+-    long offset = 0;
+     for (int _i = 0; _i < m->param_alloc->num_regs; _i++) {
+         AllocEntry& e = m->param_alloc->regs[_i];
++        long offset = e.byte_offset / sizeof(precision_t);
+         precision_t* gc_ptr = grads.data + offset;
+         float* wb_ptr = weights.data + offset;
+         long ne = numel(e.shape);
+@@ -222,6 +222,5 @@ void muon_step(Muon* m, FloatTensor weights, PrecisionTensor grads, float max_gr
+ 
+         muon_weight_update<<<grid_size(ne), BLOCK_SIZE, 0, stream>>>(
+             wb_ptr, update_ptr, m->lr_ptr, (float)m->weight_decay, scale, (int)ne);
+-        offset += ne;
+     }
+ }
+diff --git a/src/pufferlib.cu b/src/pufferlib.cu
+index 6c513c97..4228d738 100644
+--- a/src/pufferlib.cu
++++ b/src/pufferlib.cu
+@@ -58,6 +58,17 @@ struct RolloutBuf {
+     PrecisionTensor importance;
+ };
+ 
++// A reset observation must never inherit recurrent memory from the episode
++// that just terminated. This kernel is capture-safe for rollout CUDA graphs.
++__global__ void reset_recurrent_state_on_terminals(
++        precision_t* state, const precision_t* terminals,
++        int n, int batch, int hidden) {
++    int idx = blockIdx.x * blockDim.x + threadIdx.x;
++    if (idx >= n) return;
++    int lane = (idx / hidden) % batch;
++    if (to_float(terminals[lane]) != 0.0f) state[idx] = from_float(0.0f);
++}
++
+ // Buffers are initialized as raw structs with only shape information. alloc_register
+ // stores the shape and data pointer. Memory is only allocated after all buffers are registered.
+ void register_rollout_buffers(RolloutBuf& bufs, Allocator* alloc, int T, int B, int input_size, int num_atns) {
+@@ -528,6 +539,9 @@ extern "C" void net_callback_wrapper(void* ctx, int buf, int t) {
+ 
+     // Policy forward pass for rollouts
+     PrecisionTensor state_puf = pufferl->buffer_states[buf];
++    int state_n = numel(state_puf.shape);
++    reset_recurrent_state_on_terminals<<<grid_size(state_n), BLOCK_SIZE, 0, stream>>>(
++        state_puf.data, term_dst.data, state_n, block_size, state_puf.shape[2]);
+     PrecisionTensor dec_puf = policy_forward(&pufferl->policy, pufferl->weights, pufferl->buffer_activations[buf], obs_dst, state_puf, stream);
+ 
+     // Sample actions, logprobs, values into rollout buffer
+@@ -1624,15 +1638,17 @@ std::unique_ptr<PuffeRL> create_pufferl_impl(HypersT& hypers,
+         return nullptr;
+     }
+ 
+-    pufferl->grad_puf = {.data = (precision_t*)grads->mem, .shape = {grads->total_elems}};
+-    pufferl->param_puf = {.data = (precision_t*)params->mem, .shape = {params->total_elems}};
++    long grad_storage_elems = grads->total_bytes / sizeof(precision_t);
++    long param_storage_elems = params->total_bytes / sizeof(precision_t);
++    pufferl->grad_puf = {.data = (precision_t*)grads->mem, .shape = {grad_storage_elems}};
++    pufferl->param_puf = {.data = (precision_t*)params->mem, .shape = {param_storage_elems}};
+ 
+     ulong init_seed = hypers.seed;
+     policy_init_weights(&pufferl->policy, pufferl->weights, &init_seed, pufferl->default_stream);
+-    pufferl->master_weights = {.data = (float*)pufferl->param_puf.data, .shape = {params->total_elems}};
++    pufferl->master_weights = {.data = (float*)pufferl->param_puf.data, .shape = {param_storage_elems}};
+     if (USE_BF16) {
+-        pufferl->master_weights = {.shape = {params->total_elems}};
+-        cudaMalloc(&pufferl->master_weights.data, params->total_elems * sizeof(float));
++        pufferl->master_weights = {.shape = {param_storage_elems}};
++        cudaMalloc(&pufferl->master_weights.data, param_storage_elems * sizeof(float));
+         int n = numel(pufferl->param_puf.shape);
+         cast<<<grid_size(n), BLOCK_SIZE, 0, pufferl->default_stream>>>(
+             pufferl->master_weights.data, pufferl->param_puf.data, n);
+diff --git a/src/seed_config.h b/src/seed_config.h
+new file mode 100644
+index 00000000..30e0d8ab
+--- /dev/null
++++ b/src/seed_config.h
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cmath>
++#include <pybind11/pybind11.h>
++
++// The same seed transport is used by standalone vectors and native training.
++// Only environments opting into cohort_seed change their RNG initialization.
++inline pybind11::dict seeded_environment_config(pybind11::dict args) {
++    namespace py = pybind11;
++    py::dict env = args["env"].attr("copy")().cast<py::dict>();
++    if (!env.contains("cohort_seed") && args.contains("seed"))
++        env["cohort_seed"] = args["seed"];
++    if (env.contains("cohort_seed")) {
++        double seed = env["cohort_seed"].cast<double>();
++        if (!(seed >= -1 && seed <= 4294967295.0 && seed == std::floor(seed)))
++            throw py::value_error("cohort_seed must be -1 or a uint32 integer");
++    }
++    return env;
++}
+diff --git a/src/vecenv.h b/src/vecenv.h
+index 6464de89..09d640de 100644
+--- a/src/vecenv.h
++++ b/src/vecenv.h
+@@ -110,6 +110,7 @@ void static_vec_reset(StaticVec* vec);
+ void static_vec_close(StaticVec* vec);
+ void static_vec_log(StaticVec* vec, Dict* out);
+ void static_vec_eval_log(StaticVec* vec, Dict* out);
++int static_vec_lane_log(StaticVec* vec, int lane, Dict* out);
+ void create_static_threads(StaticVec* vec, int num_threads, int horizon,
+     void* ctx, net_callback_fn net_callback, thread_init_fn thread_init);
+ void static_vec_omp_step(StaticVec* vec);
+@@ -574,6 +575,17 @@ void static_vec_eval_log(StaticVec* vec, Dict* out) {
+     dict_set(out, "n", n);
+ }
+ 
++// Non-destructive raw counters. Evaluation freezes a lane's counters at its
++// fixed episode quota, excluding extra episodes from faster lanes.
++int static_vec_lane_log(StaticVec* vec, int lane, Dict* out) {
++    if (vec->size != vec->total_agents || lane < 0 || lane >= vec->size)
++        return 0;
++    Env* envs = (Env*)vec->envs;
++    if (envs[lane].num_agents != 1) return 0;
++    my_log(&envs[lane].log, out);
++    return 1;
++}
++
+ void static_vec_read_profile(StaticVec* vec, float out[NUM_EVAL_PROF]) {
+     StaticThreading* threading = vec->threading;
+     memset(out, 0, NUM_EVAL_PROF * sizeof(float));

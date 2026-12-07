@@ -1,0 +1,17 @@
+# Pinned external code. `make setup` fetches exactly these versions.
+#
+# PufferLib 4.0 (C/CUDA environments, vectorization and the native trainer).
+# The league needs a small patch on top of it: patches/pufferlib.patch.
+PUFFERLIB_REPO=https://github.com/PufferAI/PufferLib.git
+PUFFERLIB_COMMIT=d21a161a40094ec7ba7578e9cf8779b73f6c218c
+# Raylib is downloaded by PufferLib's build.sh (raylib-5.5, Linux amd64).
+# Python 3.12, torch 2.10 or 2.11 with CUDA 12.8, numpy 2.x: see requirements.txt.
+# CUDA toolkit 12.8 (nvcc) for the GPU build. The CPU build needs only gcc/clang.
+#
+# The release of this repository holds the policies, the run records and a copy of PufferLib
+# at the commit above with raylib 5.5, which `make setup` uses when GitHub cannot be reached.
+RELEASE_REPO=RocketNeurons/adversarial-landing-league
+RELEASE_TAG=v1.0
+# sha256 of the two release files the scripts download (scripts/fetch_asset.sh checks them).
+PUFFERLIB_SNAPSHOT_SHA256=8bce4a5956c8528cbb34a3f26508a007dbe1487021291fa7c812f45e7dec049b
+CHECKPOINTS_SHA256=a71209ef8bd635d27faa09dc9da1d25dd811b92c8777cfed80a1ed2203c1d543

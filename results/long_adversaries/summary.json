@@ -1,0 +1,163 @@
+{
+  "lander": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-defender-0-a0/lander_0000000240123904.pt",
+  "starts": {
+    "scratch-s1": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+    "warm-s0": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-warm-s0-a0/adversary_0000000500170752.pt"
+  },
+  "results": {
+    "scratch-s1": {
+      "0": {
+        "checkpoint": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+        "success": 0.9777560763888888,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 0.99951171875,
+          "0.125": 0.99951171875,
+          "0.1875": 1.0,
+          "0.25": 0.99951171875,
+          "0.3125": 0.99853515625,
+          "0.375": 0.998046875,
+          "0.4375": 0.986328125,
+          "0.5": 0.81884765625
+        }
+      },
+      "250000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-scratch-s1-a0/adversary_0000000250609664.pt",
+        "success": 0.9992947048611112,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 1.0,
+          "0.125": 1.0,
+          "0.1875": 1.0,
+          "0.25": 0.99951171875,
+          "0.3125": 1.0,
+          "0.375": 0.9990234375,
+          "0.4375": 0.99755859375,
+          "0.5": 0.998046875
+        }
+      },
+      "500000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-scratch-s1-a0/adversary_0000000500170752.pt",
+        "success": 0.9939236111111112,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 1.0,
+          "0.125": 1.0,
+          "0.1875": 1.0,
+          "0.25": 1.0,
+          "0.3125": 0.9990234375,
+          "0.375": 0.9970703125,
+          "0.4375": 0.99267578125,
+          "0.5": 0.95703125
+        }
+      },
+      "750000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-scratch-s1-a0/adversary_0000000750780416.pt",
+        "success": 0.9779188368055556,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 0.9990234375,
+          "0.125": 1.0,
+          "0.1875": 1.0,
+          "0.25": 1.0,
+          "0.3125": 0.99853515625,
+          "0.375": 0.99560546875,
+          "0.4375": 0.96923828125,
+          "0.5": 0.83935546875
+        }
+      },
+      "1000000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-scratch-s1-a0/adversary_0000001000341504.pt",
+        "success": 0.9660373263888888,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 1.0,
+          "0.125": 1.0,
+          "0.1875": 1.0,
+          "0.25": 0.99951171875,
+          "0.3125": 0.99951171875,
+          "0.375": 0.99462890625,
+          "0.4375": 0.94970703125,
+          "0.5": 0.75146484375
+        }
+      }
+    },
+    "warm-s0": {
+      "0": {
+        "checkpoint": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+        "success": 0.9755316840277778,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 1.0,
+          "0.125": 0.99951171875,
+          "0.1875": 0.99951171875,
+          "0.25": 0.99951171875,
+          "0.3125": 0.99755859375,
+          "0.375": 0.97802734375,
+          "0.4375": 0.947265625,
+          "0.5": 0.85888671875
+        }
+      },
+      "250000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-warm-s0-a0/adversary_0000000250609664.pt",
+        "success": 0.8408745659722222,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 1.0,
+          "0.125": 1.0,
+          "0.1875": 0.9990234375,
+          "0.25": 0.99169921875,
+          "0.3125": 0.94140625,
+          "0.375": 0.78369140625,
+          "0.4375": 0.55615234375,
+          "0.5": 0.29638671875
+        }
+      },
+      "500000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-warm-s0-a0/adversary_0000000500170752.pt",
+        "success": 0.6509874131944444,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 1.0,
+          "0.125": 0.99951171875,
+          "0.1875": 0.93798828125,
+          "0.25": 0.671875,
+          "0.3125": 0.57763671875,
+          "0.375": 0.32421875,
+          "0.4375": 0.2060546875,
+          "0.5": 0.14208984375
+        }
+      },
+      "750000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-warm-s0-a0/adversary_0000000750780416.pt",
+        "success": 0.6010199652777778,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 0.99951171875,
+          "0.125": 0.9990234375,
+          "0.1875": 0.89697265625,
+          "0.25": 0.5654296875,
+          "0.3125": 0.47900390625,
+          "0.375": 0.232421875,
+          "0.4375": 0.14208984375,
+          "0.5": 0.09521484375
+        }
+      },
+      "1000000000": {
+        "checkpoint": "server/diag34/t2/checkpoints/planetary_landing_6dof_adversarial_v31/long-warm-s0-a0/adversary_0000001000341504.pt",
+        "success": 0.5866970486111112,
+        "by_severity": {
+          "0": 0.99951171875,
+          "0.0625": 0.99951171875,
+          "0.125": 0.99462890625,
+          "0.1875": 0.8046875,
+          "0.25": 0.49462890625,
+          "0.3125": 0.48681640625,
+          "0.375": 0.2451171875,
+          "0.4375": 0.15185546875,
+          "0.5": 0.103515625
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Recreated by `make setup` and `make build`
+.deps/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Release assets, downloaded by `make checkpoints`
+/checkpoints
+# Campaign and evaluation outputs
+campaigns/
+runs/
+# Renderer build and videos
+render/build/
+*.mp4

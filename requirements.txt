@@ -1,0 +1,18 @@
+# Python 3.12. The paper's runs used these versions, with CUDA 12.8 on the GPU server.
+# PyTorch with CUDA 12.8 wheels:
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
+torch>=2.10,<2.12
+numpy>=2.0
+# PufferLib's build and its native trainer / Protein sweeps
+pybind11==3.0.3
+setuptools
+rich
+rich_argparse
+gpytorch==1.15.2
+scikit-learn
+scipy
+nvidia-cudnn-cu12
+nvidia-nccl-cu12
+# tests and figures (matplotlib 3.8.4 drew the paper's figures)
+pytest
+matplotlib==3.8.4

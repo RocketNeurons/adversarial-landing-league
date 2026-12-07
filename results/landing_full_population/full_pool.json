@@ -1,0 +1,437 @@
+{
+ "nominal_weight": 0.0,
+ "stochastic_weight": 0.0,
+ "learned_weight": 1.0,
+ "stochastic_rho": 0.985,
+ "stochastic_sigma": 0.65,
+ "stochastic_families": {
+  "structured": 1.0
+ },
+ "checkpoints": [
+  {
+   "path": "campaigns/foundation-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/adversary-trial-000-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "foundation-v34-steady:adversary-trial-000-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r00-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r00-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r01-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r01-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r02-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r02-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r03-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r03-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r04-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r04-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r05-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r05-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r06-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r06-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/r07-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:r07-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r08-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r08-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-scratch-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-scratch-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-scratch-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-scratch-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-warm-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-warm-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-warm-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-warm-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-midrange-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-midrange-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-midrange-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-midrange-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-history-s0-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-history-s0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/r09-attacker-history-s1-a0/adversary_0000000500170752.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:r09-attacker-history-s1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/final-attacker-fresh-0-a0/adversary_0000001000341504.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:final-attacker-fresh-0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady/checkpoints/planetary_landing_6dof_adversarial_v31/final-attacker-fresh-1-a0/adversary_0000001000341504.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady:final-attacker-fresh-1-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/final-attacker-fresh-0-a0/adversary_0000001000341504.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:final-attacker-fresh-0-a0"
+  },
+  {
+   "path": "campaigns/league-v34-steady-ext/checkpoints/planetary_landing_6dof_adversarial_v31/final-attacker-fresh-1-a0/adversary_0000001000341504.pt",
+   "weight": 1.0,
+   "name": "league-v34-steady-ext:final-attacker-fresh-1-a0"
+  }
+ ]
+}

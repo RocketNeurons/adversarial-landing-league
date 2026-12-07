@@ -1,0 +1,124 @@
+{
+  "revision": "league-v34-steady",
+  "_comment": "league-v33-clean recipe (gate, PFSP, attackers, defender optimiser, audit) on the v3.4 steady-flight foundation; every round runs fresh (no replay).",
+  "foundation_campaign": "foundation",
+  "rounds": 8,
+  "replay_rounds": 0,
+  "stall_patience": 2,
+  "progress_window": 3,
+  "min_failure_reduction": 0.2,
+  "grid_points": 9,
+  "attacker_steps": 500000000,
+  "attackers": [
+    {
+      "name": "scratch",
+      "severity_fraction": 1.0,
+      "seeds": 2
+    },
+    {
+      "name": "warm",
+      "severity_fraction": 1.0,
+      "warm_start": true,
+      "seeds": 2
+    },
+    {
+      "name": "midrange",
+      "severity_fraction": 0.5,
+      "seeds": 2
+    },
+    {
+      "name": "history",
+      "severity_fraction": 1.0,
+      "vs_history": true,
+      "seeds": 2
+    }
+  ],
+  "defender_steps": 240000000,
+  "defender_train": {
+    "learning_rate": 0.00022,
+    "lr_warmup_fraction": 0.1,
+    "ent_coef": 0.0001,
+    "clip_coef": 0.12,
+    "target_kl": 0.15,
+    "retention_kl_coef": 0.0007
+  },
+  "repair_blocks": 2,
+  "pool": {
+    "nominal_weight": 0.25,
+    "stochastic_weight": 0.25
+  },
+  "pfsp": {
+    "power": 2.0,
+    "hard_fraction": 0.4
+  },
+  "max_active_attackers": 40,
+  "ranking_episodes": 512,
+  "confirmation_episodes": 1024,
+  "final_episodes": 2048,
+  "final_challengers": 2,
+  "final_challenger_steps": 1000000000,
+  "audit_archive_attackers": 6,
+  "crossplay": {
+    "severities": [
+      0.25,
+      0.5
+    ],
+    "seeds": 1
+  },
+  "gates": {
+    "nominal_success_tolerance": 0.01,
+    "stochastic_success_tolerance": 0.015,
+    "attacker_regression_tolerance": 0.03,
+    "precision_tolerance_m": 1.0,
+    "touchdown_tolerance_mps": 0.5,
+    "fuel_tolerance_fraction": 0.1,
+    "promotion_margin": 0.0,
+    "criterion": "worst_and_mean",
+    "noise_z": 2.0
+  },
+  "smoke": {
+    "rounds": 2,
+    "grid_points": 2,
+    "attacker_steps": 64,
+    "attackers": [
+      {
+        "name": "scratch",
+        "severity_fraction": 1.0,
+        "seeds": 2
+      },
+      {
+        "name": "history",
+        "severity_fraction": 1.0,
+        "vs_history": true,
+        "warm_start": true
+      }
+    ],
+    "defender_steps": 64,
+    "repair_blocks": 1,
+    "ranking_episodes": 4,
+    "confirmation_episodes": 4,
+    "final_episodes": 4,
+    "final_challengers": 1,
+    "final_challenger_steps": 64,
+    "audit_archive_attackers": 2,
+    "gates": {
+      "nominal_success_tolerance": 1.0,
+      "stochastic_success_tolerance": 1.0,
+      "attacker_regression_tolerance": 1.0,
+      "precision_tolerance_m": 1000.0,
+      "touchdown_tolerance_mps": 1000.0,
+      "fuel_tolerance_fraction": 1000.0,
+      "promotion_margin": -1.0,
+      "criterion": "worst_and_mean"
+    },
+    "max_active_attackers": 4,
+    "crossplay": {
+      "severities": [
+        0.5
+      ],
+      "seeds": 1
+    },
+    "replay_rounds": 0,
+    "foundation_campaign": "smoke-foundation"
+  }
+}

@@ -1,0 +1,57 @@
+# Video renderer
+
+`hd_replay` replays a recorded flight offline and writes an MP4: a lunar terrain with craters, an
+LM-style lander with gold insulation, the engine plume and dust, the adversary's force (cyan arrow) and
+torque (lavender ring), and a heads-up display. The video at the top of the README was made this way.
+
+| File | Role |
+|---|---|
+| `pl_render_hd.h` | the renderer (raylib): scene, lander, plume, dust, disturbance arrows, HUD |
+| `hd_replay.c` | offline replay: reads a trace, renders every frame, pipes them to ffmpeg |
+| `apply_render_hd.py` | adds five render hooks to a copy of the simulator header (`build.sh` runs it) |
+| `obs_to_trace.py` | one lane of a recorded run (npz with `obs`, `act`) -> trace |
+| `build.sh` | builds `build/hd_replay` against raylib 5.5 from the PufferLib checkout |
+| `resources/shared/` | HUD fonts: Roboto and JetBrains Mono, both under the SIL Open Font License 1.1 (license files next to them) |
+
+## Steps
+
+```bash
+make render                                   # builds render/build/hd_replay
+# 1. record a flight: every lane runs until its first episode ends (tools/probes/probe_trace.py)
+PYTHONPATH=$PWD:$PWD/.deps/pufferlib PROBE_OUT=run.npz python tools/probes/probe_trace.py \
+    --config runs/paper_data/eval_92011.ini --train-role lander --eval-only --eval-sampling lane-quota \
+    --severity-bins 1 --severity-min 0.5 --severity-max 0.5 --stochastic-lander-eval --device cpu \
+    --lander-checkpoint checkpoints/pi_L_10.pt --adversary-checkpoint checkpoints/adversaries/fresh-r08-0.pt \
+    --total-agents 256 --eval-episodes 256
+# 2. one lane -> trace (LANE = -1 picks a typical landing)
+python render/obs_to_trace.py run.npz 177 trace.bin --severity 0.5
+# 3. render (offscreen with xvfb; ffmpeg must be on PATH; run from render/ for the fonts)
+cd render && PL_RENDER_HUD=0 xvfb-run -a -s '-screen 0 3840x2160x24' ./build/hd_replay ../trace.bin landing.mp4 \
+    1 0 73.6 --size 3840 2160 --autozoom --outcome 1 70.6 --pscale 0.0112 0.0096
+```
+
+`tools/paper_data.py --only traces` writes the configs and recordings of the paper (`runs/paper_data/`); its
+`eval_92011.ini` is the evaluation config used above. Lane 177 of `L10_fresh00.5` is the Fig. 2 episode:
+pi_L against the strongest fresh adversary of the round-8 audit at s_8, from 870 m.
+
+`hd_replay TRACE OUT.mp4 [speed] [t_start] [t_end] [flags]` (use `-` instead of OUT.mp4 for no video). The
+flags start at the sixth argument, so give `t_start` and `t_end` first:
+
+| Flag | Effect |
+|---|---|
+| `--size W H` | frame size (the HUD is laid out for 1280x720; at 4K hide it with `PL_RENDER_HUD=0`) |
+| `--autozoom` | the camera follows and zooms with the altitude |
+| `--cam dist elev az` | fixed camera; `--cam 16 0.22 0.6` gives a touchdown close-up |
+| `--outcome 1/-1 t_end` | show the landing or crash banner from `t_end` |
+| `--pscale m_per_N m_per_Nm` | arrow scale; `0.0112 0.0096` draws the s_8 bounds as 14 m and 12 m arrows |
+| `--nominal` | no disturbance arrows or panel |
+| `--still t file.png` | one frame instead of a video |
+| `--pane`, `--path`, `--pullback t dur`, `--legacy` | compact HUD, flight path, camera pull-back, old renderer |
+
+Environment variables: `PL_RENDER_SS` (supersampling in percent, default 150), `PL_RENDER_HUD` (0 hides the
+HUD). Rendering runs on the CPU (llvmpipe): about 0.25 s per 4K frame.
+
+**Trace format** (`.bin`): raw float32, 48 values per 0.1 s step: position (3), quaternion w x y z (4),
+velocity (3), body rate (3), mass, main thrust (N), adversary force (world, 3), adversary torque (body, 3),
+main-engine health, RCS health, misalignment, gimbal pitch and yaw, step, severity, the 16 RCS valves, the 4
+foot contacts.

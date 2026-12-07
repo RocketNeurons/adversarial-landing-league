@@ -1,0 +1,79 @@
+{
+  "stage": "lander",
+  "trial": 214,
+  "reseed": 0,
+  "checkpoint": "checkpoints/pi_0.bin",
+  "sha256": "156f1245cf1432a0074ba42a9d20756e6bf3d26c0409d24416ed5eeb9640ee10",
+  "parameters": {
+    "train": {
+      "learning_rate": 0.00997118158152489,
+      "gamma": 0.9921013650293012,
+      "gae_lambda": 0.9847484728142079,
+      "ent_coef": 0.00028409058557188907,
+      "clip_coef": 0.23113157646656202,
+      "vf_coef": 4.867728660752975,
+      "vf_clip_coef": 0.19647079258995287
+    },
+    "env": {
+      "reward_fuel_w": 0.0005000000000000004,
+      "reward_ctrl_w": 0.002407888199153355,
+      "reward_scale": 0.10568719736144719,
+      "success_bonus": 23.24262509877627,
+      "precision_bonus": 1.4806449177085828,
+      "crash_cost": 13.765839600941211,
+      "vref_v_min": 0.8,
+      "vref_h_gate": 154.37169278451879,
+      "vref_r0_xy": 213.6469403744602
+    }
+  },
+  "mean_score_over_seeds": 0.9876164239055166,
+  "seed_scores": [
+    0.9883315733168274,
+    0.9878030112013221,
+    0.9867146871984005
+  ],
+  "confirmation": {
+    "points": [
+      {
+        "seed": 72011,
+        "severity": 0.0,
+        "episodes": 2048,
+        "success_rate": 1.0,
+        "landing_score": 0.988305686507374,
+        "composite_m": 23.753192603588104,
+        "fuel_kg": 447.6510396003723,
+        "success_xy_m": 1.3706403132528067,
+        "crash_rate": 0.0,
+        "timeout_rate": 0.0,
+        "first_contact_speed": 1.0256848600693047,
+        "off_pad_rate": 0.0
+      },
+      {
+        "seed": 73020,
+        "severity": 0.0,
+        "episodes": 2048,
+        "success_rate": 1.0,
+        "landing_score": 0.9883574601262808,
+        "composite_m": 23.74273517727852,
+        "fuel_kg": 448.03663301467896,
+        "success_xy_m": 1.3409032803028822,
+        "crash_rate": 0.0,
+        "timeout_rate": 0.0,
+        "first_contact_speed": 1.0259229484945536,
+        "off_pad_rate": 0.0
+      }
+    ],
+    "success": 1.0,
+    "success_lcb": 0.9990630225926348,
+    "success_ucb": 0.9999999999999999,
+    "worst": 1.0,
+    "composite_m": 23.74796389043331,
+    "landing_score": 0.9883315733168274,
+    "fuel_kg": 447.84383630752563,
+    "success_xy_m": 1.3557717967778444,
+    "first_contact_speed": 1.0258039042819291,
+    "by_severity": {
+      "0": 1.0
+    }
+  }
+}

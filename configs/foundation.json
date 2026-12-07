@@ -1,0 +1,452 @@
+{
+  "revision": "foundation-v34-steady-20261104",
+  "_comment": "Warm-up stages of the paper (campaign foundation-v34-steady). Stage 1 (pi_0) is imported from results/foundation/stage-lander.json with the released checkpoint; stage 2 retrains the frozen stochastic-lander configuration and stage 3 the frozen adversary configuration, each with its original seed and two new ones. Set run_stages to [\"lander\", \"robust\", \"adversary\"] and remove imported_stages to run stage 1 (the 400-run native sweep) as well.",
+  "environment_config": "configs/env_adversarial.ini",
+  "baseline_center_config": "configs/env_nominal.ini",
+  "run_stages": [
+    "robust",
+    "adversary"
+  ],
+  "slots": 4,
+  "threads_per_job": 7,
+  "eval_threads": 2,
+  "eval_agents": 128,
+  "total_agents": 8192,
+  "horizon": 128,
+  "minibatch_size": 32768,
+  "severity_strata": 8,
+  "checkpoint_interval": 10,
+  "attempts_per_job": 3,
+  "job_timeout_hours": 12,
+  "training_seed": 271828,
+  "development_seeds": [
+    72011,
+    73020
+  ],
+  "final_seeds": [
+    92011,
+    93020,
+    94038
+  ],
+  "pinpoint_fallback": 200.0,
+  "hard_spawn_replay_probability": 0.25,
+  "lander": {
+    "_comment": "Nominal lander trained by PufferLib's native trainer (planetary_landing_6dof_v31, 29,600 agents, minibatch 8,192, horizon 128, MinGRU 128x3, memory reset per horizon). Score = native landing_score from the run's own evaluation phase: per episode 1[success](1 - 0.002 miss_m) - 0.00002 fuel_kg (1 pp success = 5 m = 500 kg). Confirmation with the custom evaluator (sampled lander, 4,096 eps).",
+    "trials": 400,
+    "trial_steps": 182000000,
+    "confirm_episodes": 2048,
+    "confirm_top": 5,
+    "reseed_top": 3,
+    "reseeds": 2,
+    "success_lcb_floor": 0.95,
+    "ablate_nearfield": true,
+    "space": {
+      "train": {
+        "learning_rate": [
+          "log_normal",
+          0.0005,
+          0.03
+        ],
+        "gamma": [
+          "logit_normal",
+          0.98,
+          0.999
+        ],
+        "gae_lambda": [
+          "logit_normal",
+          0.9,
+          0.995
+        ],
+        "ent_coef": [
+          "log_normal",
+          1e-05,
+          0.02
+        ],
+        "clip_coef": [
+          "uniform",
+          0.1,
+          0.35
+        ],
+        "vf_coef": [
+          "log_normal",
+          0.3,
+          5.0
+        ],
+        "vf_clip_coef": [
+          "uniform",
+          0.1,
+          0.5
+        ]
+      },
+      "env": {
+        "reward_fuel_w": [
+          "log_normal",
+          0.0005,
+          0.5
+        ],
+        "reward_ctrl_w": [
+          "log_normal",
+          5e-05,
+          0.3
+        ],
+        "reward_scale": [
+          "log_normal",
+          0.05,
+          5.0
+        ],
+        "success_bonus": [
+          "log_normal",
+          5.0,
+          200.0
+        ],
+        "precision_bonus": [
+          "log_normal",
+          0.5,
+          100.0
+        ],
+        "crash_cost": [
+          "log_normal",
+          1.0,
+          150.0
+        ],
+        "vref_v_min": [
+          "log_normal",
+          0.8,
+          3.0
+        ],
+        "vref_h_gate": [
+          "log_normal",
+          80.0,
+          500.0
+        ],
+        "vref_r0_xy": [
+          "log_normal",
+          100.0,
+          400.0
+        ]
+      }
+    },
+    "center": {
+      "train": {
+        "learning_rate": 0.0054407751804395514,
+        "gamma": 0.9929281721025306,
+        "gae_lambda": 0.9910386002764384,
+        "ent_coef": 0.003739579361927564,
+        "clip_coef": 0.2,
+        "vf_coef": 2.9416767870774874,
+        "vf_clip_coef": 0.2
+      },
+      "env": {
+        "reward_fuel_w": 0.001948256859401891,
+        "reward_ctrl_w": 0.017566311558786393,
+        "reward_scale": 0.12134517098225658,
+        "success_bonus": 14.85906128959457,
+        "precision_bonus": 8.061313999729977,
+        "crash_cost": 12.900009514949677,
+        "vref_v_min": 1.3794108558899632,
+        "vref_h_gate": 220.31683182545973,
+        "vref_r0_xy": 200.03471481071597
+      }
+    },
+    "slots": 1,
+    "selected_trial": 214,
+    "selection_reason": "User choice after review: trial 214 (touchdown 1.00 m/s, 1.35 m, 451 kg; score 0.9883) over the top scorer 177 (2.19 m/s): precision and soft touchdown over fuel."
+  },
+  "robust": {
+    "_comment": "Fine-tune the frozen lander on 75% structured / 25% legacy stochastic disturbances over severity [0, 0.5]. Score = mean structured-stochastic success over the grid, minus 10x any nominal-success shortfall below (stage-1 success - 1 pp), minus 0.05 per m of nominal success-only miss beyond stage-1 + 1 m, minus 0.1 per m/s of nominal touchdown speed beyond stage-1 + 0.5 m/s.",
+    "trials": 1,
+    "trial_steps": 240000000,
+    "severity_max": 0.5,
+    "milestone_fractions": [
+      0.3333,
+      0.6667,
+      1.0
+    ],
+    "grid": [
+      0.0,
+      0.0625,
+      0.125,
+      0.1875,
+      0.25,
+      0.3125,
+      0.375,
+      0.4375,
+      0.5
+    ],
+    "training_families": {
+      "structured": 0.75,
+      "combined": 0.25
+    },
+    "evaluation_families": {
+      "structured": 1.0
+    },
+    "rank_episodes": 256,
+    "confirm_episodes": 2048,
+    "confirm_top": 1,
+    "reseed_top": 1,
+    "reseeds": 2,
+    "nominal_success_tolerance": 0.01,
+    "nominal_shortfall_penalty": 10.0,
+    "attack_range_success_floor": 0.9,
+    "fixed_train": {
+      "anneal_lr": 1
+    },
+    "space": {
+      "train": {
+        "learning_rate": [
+          "log_normal",
+          1e-05,
+          0.003
+        ],
+        "ent_coef": [
+          "log_normal",
+          1e-06,
+          0.01
+        ],
+        "clip_coef": [
+          "uniform",
+          0.05,
+          0.35
+        ],
+        "gamma": [
+          "logit_normal",
+          0.98,
+          0.999
+        ],
+        "gae_lambda": [
+          "logit_normal",
+          0.9,
+          0.995
+        ],
+        "retention_kl_coef": [
+          "log_normal",
+          0.0001,
+          0.3
+        ],
+        "target_kl": [
+          "log_normal",
+          0.01,
+          0.3
+        ]
+      },
+      "pool": {
+        "nominal_weight": [
+          "uniform",
+          0.1,
+          0.5
+        ]
+      }
+    },
+    "center": {
+      "train": {
+        "learning_rate": 0.0003,
+        "ent_coef": 0.0001,
+        "clip_coef": 0.2,
+        "gamma": 0.9929281721025306,
+        "gae_lambda": 0.9910386002764384,
+        "retention_kl_coef": 0.001,
+        "target_kl": 0.03
+      },
+      "pool": {
+        "nominal_weight": 0.25
+      }
+    },
+    "nominal_xy_tolerance_m": 1.0,
+    "xy_excess_penalty_per_m": 0.05,
+    "nominal_touchdown_tolerance": 0.5,
+    "touchdown_excess_penalty_per_mps": 0.1,
+    "revalidate_imported": true,
+    "fixed_parameters": {
+      "train": {
+        "learning_rate": 0.0026857342664282397,
+        "ent_coef": 0.01000000000000001,
+        "clip_coef": 0.3064328365341635,
+        "gamma": 0.9923071273797466,
+        "gae_lambda": 0.9768765163878156,
+        "retention_kl_coef": 0.0001003786161642979,
+        "target_kl": 0.2761548430848715
+      },
+      "pool": {
+        "nominal_weight": 0.25247164973692554
+      }
+    }
+  },
+  "adversary": {
+    "_comment": "Recurrent attackers vs the frozen robust lander on severity [0, S], S from the robust stage (largest grid severity with >= 90% structured-stochastic success, re-measured under the current environment when the robust result is imported). RCS outages may never leave fewer than 3 units serving any principal torque direction (adv_rcs_min_alive_per_axis), nor less worst-direction torque authority than 1.5x the adversary's body-torque bound (adv_rcs_authority_margin; v3.2, adv_torque_max 2500), and outages latch for the episode (adv_rcs_latch). Score = lander failure rate averaged over 9 grid points. defender_response: report-only doability check that fine-tunes the robust lander against the frozen attacker. v3.2 (foundation-v32-authority-20261024): 48 trials x 500M steps (strong-challenger test: attackers discover failure modes only after ~250-400M steps; the v31c 128 x 200M sweep was flat), centred on the v31c winner (trial 115); the doability check fine-tunes with the swept defender optimiser.",
+    "trials": 1,
+    "trial_steps": 500000000,
+    "milestone_steps": [
+      50000000,
+      125000000,
+      250000000,
+      375000000
+    ],
+    "grid_points": 9,
+    "rank_episodes": 256,
+    "confirm_episodes": 2048,
+    "confirm_top": 1,
+    "reseed_top": 1,
+    "reseeds": 2,
+    "fixed_train": {},
+    "space": {
+      "train": {
+        "learning_rate": [
+          "log_normal",
+          5e-05,
+          0.003
+        ],
+        "gamma": [
+          "logit_normal",
+          0.99,
+          0.9995
+        ],
+        "gae_lambda": [
+          "logit_normal",
+          0.9,
+          0.995
+        ],
+        "ent_coef": [
+          "log_normal",
+          0.0001,
+          0.01
+        ],
+        "clip_coef": [
+          "uniform",
+          0.1,
+          0.35
+        ],
+        "target_kl": [
+          "log_normal",
+          0.01,
+          0.3
+        ]
+      },
+      "adversarial": {
+        "adversary_dense_weight": [
+          "uniform",
+          0.25,
+          1.0
+        ]
+      }
+    },
+    "center": {
+      "train": {
+        "learning_rate": 0.0003128,
+        "gamma": 0.99727,
+        "gae_lambda": 0.99134,
+        "ent_coef": 0.005507,
+        "clip_coef": 0.2236,
+        "target_kl": 0.06695
+      },
+      "adversarial": {
+        "adversary_dense_weight": 0.6902
+      }
+    },
+    "failure_bonus_max": 3.0,
+    "defender_response": {
+      "steps": 240000000,
+      "nominal_weight": 0.25,
+      "stochastic_weight": 0.25,
+      "success_floor": 0.9,
+      "train": {
+        "learning_rate": 0.00022,
+        "lr_warmup_fraction": 0.1,
+        "ent_coef": 0.0001,
+        "clip_coef": 0.12,
+        "target_kl": 0.15,
+        "retention_kl_coef": 0.0007
+      }
+    },
+    "fixed_parameters": {
+      "train": {
+        "learning_rate": 0.0019109695981010795,
+        "gamma": 0.9971985680866714,
+        "gae_lambda": 0.986391253302036,
+        "ent_coef": 0.0008512721939575919,
+        "clip_coef": 0.12037507608003013,
+        "target_kl": 0.03276341087041965
+      },
+      "adversarial": {
+        "adversary_dense_weight": 0.5057584622019566,
+        "adversary_failure_bonus": 1.7005900250573107
+      }
+    }
+  },
+  "smoke": {
+    "slots": 2,
+    "threads_per_job": 1,
+    "eval_threads": 1,
+    "eval_agents": 4,
+    "total_agents": 8,
+    "horizon": 4,
+    "minibatch_size": 32,
+    "severity_strata": 1,
+    "checkpoint_interval": 1,
+    "job_timeout_hours": 0.5,
+    "lander": {
+      "trials": 3,
+      "trial_steps": 262144,
+      "confirm_episodes": 4,
+      "confirm_top": 2,
+      "reseed_top": 1,
+      "reseeds": 1,
+      "success_lcb_floor": 0.0
+    },
+    "robust": {
+      "trials": 1,
+      "trial_steps": 64,
+      "grid": [
+        0.0,
+        0.5
+      ],
+      "rank_episodes": 4,
+      "confirm_episodes": 4,
+      "confirm_top": 1,
+      "reseed_top": 1,
+      "reseeds": 1,
+      "nominal_success_tolerance": 1.0
+    },
+    "adversary": {
+      "trials": 1,
+      "trial_steps": 64,
+      "milestone_steps": [
+        16,
+        32
+      ],
+      "grid_points": 2,
+      "rank_episodes": 4,
+      "confirm_episodes": 4,
+      "confirm_top": 1,
+      "reseed_top": 1,
+      "reseeds": 1,
+      "defender_response": {
+        "steps": 64,
+        "nominal_weight": 0.25,
+        "stochastic_weight": 0.25,
+        "success_floor": 0.0
+      }
+    },
+    "native": {
+      "root": ".deps/pufferlib-nominal",
+      "env_name": "planetary_landing_6dof_nominal",
+      "threads": 2,
+      "overrides": {
+        "--vec.total-agents": 1024,
+        "--vec.num-buffers": 1,
+        "--eval-episodes": 64
+      }
+    }
+  },
+  "native": {
+    "root": ".deps/pufferlib-nominal",
+    "env_name": "planetary_landing_6dof_nominal",
+    "threads": 28,
+    "overrides": {}
+  },
+  "imported_stages": {
+    "lander": {
+      "result": "results/foundation/stage-lander.json",
+      "checkpoint": "checkpoints/pi_0.bin"
+    }
+  }
+}
