@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -34,12 +33,15 @@ def main():
     a = parser.parse_args()
     name = a.name or f"league-seed{a.seed}"
 
-    # The league reads its frozen stages from the campaign "foundation".
+    # The league reads its frozen stages from the campaign "foundation". The released results
+    # name their checkpoints relative to the repository, and opponent pools resolve a relative
+    # path from their own folder, so the campaign's copies name them by absolute path.
     frozen = CAMPAIGNS / "foundation" / "results"
     frozen.mkdir(parents=True, exist_ok=True)
     for f in sorted((REPO / "results" / "foundation").glob("stage-*.json")):
-        if not (frozen / f.name).exists():
-            shutil.copy(f, frozen / f.name)
+        result = json.loads(f.read_text())
+        result["checkpoint"] = str((REPO / result["checkpoint"]).resolve())
+        (frozen / f.name).write_text(json.dumps(result, indent=1) + "\n")
 
     folder = CAMPAIGNS / name / "replicate"
     folder.mkdir(parents=True, exist_ok=True)
