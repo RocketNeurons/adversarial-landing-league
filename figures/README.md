@@ -1,10 +1,10 @@
 # Figures
 
-The eleven figures of the paper. Each is drawn by one script in [scripts/](scripts/) from the data in
+The twelve figures of the paper. Each is drawn by one script in [scripts/](scripts/) from the data in
 [results/](../results/). From the repository root:
 
 ```bash
-make figures      # about 45 s, rewrites figures/*.pdf and figures/*.png
+make figures      # about a minute, rewrites figures/*.pdf and figures/*.png
 ```
 
 With matplotlib 3.8.4 and the Arial font, the command rewrites every file in this folder byte for
@@ -22,10 +22,11 @@ under WSL, and otherwise use DejaVu Sans, which shifts the text a little. `make`
 | [5](fig_pipeline_lanes.png) | the training pipeline | `fig_pipeline.py` | none: a diagram |
 | [6](fig_severity.png) | success by severity, the gap random testing misses | `fig_severity.py` | `league/final_round10.json` |
 | [7](fig_league_progress.png) | league progression | `fig_league_progress.py` | `league/league_progress.json`, `league/final_round10.json` |
-| [8](fig_performance.png) | every lander at s_8 | `fig_performance.py` | `landing/`, `landing_full_population/` |
+| [8](fig_performance.png) | every lander at s_8 | `fig_performance.py` | `landing/`, `landing_full_population/`, the band of a: `leagues/leagues.json` |
 | [9](fig_adversary.png) | how the strongest audit adversary wins | `fig_adversary.py` | `traces/L8_fresh00.5.*`, `traces/L10_fresh00.5.*` |
 | [10](fig_long_adv.png) | longer adversary training | `fig_long_adv.py` | `long_adversaries/summary.json` |
-| [11](fig_attack.png) | how alpha_0 wins against pi_S | `fig_attack.py` | `ablation/` |
+| [11](fig_budget.png) | what it takes to break a lander | `fig_budget.py` | `leagues/leagues.json`, `longer_training/summary.json` |
+| [12](fig_attack.png) | how alpha_0 wins against pi_S | `fig_attack.py` | `ablation/` |
 
 The docstring at the top of each script says what every panel shows and which records it reads. Two
 figures contain drawn elements. In Fig. 2a the paths, poses and loads and the outage sequence of the

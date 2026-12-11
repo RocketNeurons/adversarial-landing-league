@@ -6,7 +6,8 @@ a) Success of pi_0, pi_S and the ten league landers pi_L^(1..10) without
    the four fresh adversaries of the two audits. Marker colour names the
    lander, marker shape and line style the condition. The population value is
    the mean over the adversaries of the success against each, so that every
-   adversary counts once.
+   adversary counts once. The band is the range of the four leagues trained to
+   the end, each against its own adversaries.
 b-f) One row per measure and one column per condition, each cell comparing
    pi_0, pi_S and pi_L as densities:
    b) distance from the pad center where every episode ends,
@@ -21,9 +22,9 @@ b-f) One row per measure and one column per condition, each cell comparing
 Data: results/landing/<lander>_<condition>.eval.json for the success without
 disturbances and under random laws,
 results/landing_full_population/<lander>_pool0.5.{eval,probe}.json for the
-population, and the per-episode records <lander>_<condition>.probe.json of P0,
-PS and L10 for b-f. Only the first episodes of every lane up to the quota of
-the evaluation count.
+population, results/leagues/leagues.json for the band, and the per-episode
+records <lander>_<condition>.probe.json of P0, PS and L10 for b-f. Only the
+first episodes of every lane up to the quota of the evaluation count.
 """
 import collections
 import json
@@ -35,9 +36,9 @@ from matplotlib.offsetbox import AnnotationBbox, HPacker, TextArea
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import PercentFormatter
 
-from style import (BG, DATA, FAINT, FM, FS, FULL, INK, LEAGUE, LS_NOMINAL,
+from style import (DATA, FAINT, FM, FS, FULL, INK, LEAGUE, LS_NOMINAL,
                    LS_RANDOM, MUTED, NOMINAL, ROBUST, Symbol, letter, rich,
-                   save, setup)
+                   save, setup, tint)
 
 setup()
 SEV = "0.5"
@@ -130,6 +131,11 @@ for j, (cond, label, mk, ls, lw) in enumerate(CONDS):
     xs = X + (j - 1) * 0.12
     ys = np.array([success(f"{tag}_{cond}") for tag, _, _ in LANDERS])
     ax.plot(xs, ys, color=MUTED if j < 2 else INK, lw=lw, ls=ls, zorder=3 + 0.1 * j)
+    if cond == f"pool{SEV}":
+        leagues = json.loads((DATA / "leagues" / "leagues.json").read_text())["leagues"]
+        runs = np.array([x["population_s8"] for x in leagues if "final" in x])
+        assert len(runs) == 4 and np.allclose(runs[0], ys[1:])    # the first is the paper's
+        ax.fill_between(xs[1:], runs.min(0), runs.max(0), color=tint(LEAGUE, 0.22), lw=0, zorder=2)
     ax.scatter(xs, ys, s=24 if mk != "D" else 20, marker=mk,
                c=[c for _, _, c in LANDERS], edgecolor="white", lw=0.5,
                zorder=5, clip_on=False)
@@ -137,8 +143,7 @@ for j, (cond, label, mk, ls, lw) in enumerate(CONDS):
         for x, y in zip(xs[1:], ys[1:]):
             ax.annotate(f"{100 * y:.0f}%", (x, y), xytext=(4, -3),
                         textcoords="offset points", ha="left", va="top",
-                        fontsize=FS, fontweight="bold", color=INK, zorder=4.5,
-                        bbox=dict(boxstyle="square,pad=0.05", fc=BG, ec="none"))
+                        fontsize=FS, fontweight="bold", color=INK, zorder=4.5)
     if cond == f"random{SEV}":    # pi_0 under random disturbances
         ax.annotate(f"{100 * ys[0]:.0f}%", (xs[0], ys[0]), xytext=(-5, 0),
                     textcoords="offset points", ha="right", va="center",
@@ -168,6 +173,10 @@ for k, (_, label, mk, ls, lw) in enumerate(CONDS):
                           ms=3.9 if mk != "D" else 3.5,
                           mfc=FAINT, mec="white", mew=0.5))
     put(rich([label]), lx + 0.31, y)
+y = ly + 3 * 0.135
+fig.add_artist(Rectangle((lx / W, (H - y - 0.04) / H), 0.26 / W, 0.08 / H,
+                         transform=fig.transFigure, fc=tint(LEAGUE, 0.22), lw=0))
+put(rich(["range of four leagues"]), lx + 0.31, y)
 lx2 = lx + 1.42
 for k, (sym, word, c) in enumerate([(r"$\pi_0$", " nominal", NOMINAL),
                                     (r"$\pi_S$", " stochastic", ROBUST),

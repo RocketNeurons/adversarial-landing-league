@@ -1,0 +1,2469 @@
+{
+ "leagues": [
+  {
+   "seed": 271828,
+   "accepted": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "rounds": [
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s0",
+     "s8": 0.13818359375
+    },
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s1",
+     "s8": 0.00048828125
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s0",
+     "s8": 0.0
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s1",
+     "s8": 0.00146484375
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s0",
+     "s8": 0.9541015625
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s1",
+     "s8": 0.68408203125
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s0",
+     "s8": 0.06982421875
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s1",
+     "s8": 0.029296875
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s1",
+     "s8": 0.0888671875
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s0",
+     "s8": 0.3310546875
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s1",
+     "s8": 0.6201171875
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s0",
+     "s8": 0.97998046875
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s1",
+     "s8": 0.9697265625
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s0",
+     "s8": 0.912109375
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s1",
+     "s8": 0.81298828125
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s0",
+     "s8": 0.91845703125
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s1",
+     "s8": 0.9228515625
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s0",
+     "s8": 0.03955078125
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s1",
+     "s8": 0.0986328125
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s0",
+     "s8": 0.95263671875
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s1",
+     "s8": 0.9951171875
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s0",
+     "s8": 0.92529296875
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s1",
+     "s8": 0.97802734375
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s1",
+     "s8": 0.9208984375
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s0",
+     "s8": 0.453125
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s1",
+     "s8": 0.658203125
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s0",
+     "s8": 0.98876953125
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s1",
+     "s8": 0.99365234375
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s0",
+     "s8": 0.96728515625
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s1",
+     "s8": 0.9873046875
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s0",
+     "s8": 0.9990234375
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s1",
+     "s8": 0.712890625
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s0",
+     "s8": 0.8701171875
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s1",
+     "s8": 0.982421875
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s0",
+     "s8": 0.916015625
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s1",
+     "s8": 0.96533203125
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s0",
+     "s8": 0.9931640625
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s1",
+     "s8": 0.90576171875
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s0",
+     "s8": 0.98876953125
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s1",
+     "s8": 0.81103515625
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s0",
+     "s8": 0.99609375
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s1",
+     "s8": 0.9921875
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s0",
+     "s8": 0.99609375
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s1",
+     "s8": 0.9873046875
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s0",
+     "s8": 0.93017578125
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s1",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s0",
+     "s8": 0.78759765625
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s1",
+     "s8": 0.56884765625
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s0",
+     "s8": 0.33837890625
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s1",
+     "s8": 0.49169921875
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s1",
+     "s8": 0.7626953125
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s0",
+     "s8": 0.69287109375
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s1",
+     "s8": 0.9990234375
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s0",
+     "s8": 0.99462890625
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s1",
+     "s8": 0.97900390625
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s0",
+     "s8": 0.98486328125
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s1",
+     "s8": 0.259765625
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s0",
+     "s8": 0.8916015625
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s1",
+     "s8": 0.998046875
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s1",
+     "s8": 0.9501953125
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s0",
+     "s8": 0.794921875
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s1",
+     "s8": 0.9970703125
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s0",
+     "s8": 0.6181640625
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s1",
+     "s8": 0.494140625
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s1",
+     "s8": 0.9736328125
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s0",
+     "s8": 0.9921875
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s1",
+     "s8": 0.99560546875
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s1",
+     "s8": 0.86279296875
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s0",
+     "s8": 0.462890625
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s1",
+     "s8": 0.44482421875
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s0",
+     "s8": 0.98828125
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s1",
+     "s8": 0.95556640625
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s0",
+     "s8": 0.99560546875
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s1",
+     "s8": 0.998046875
+    }
+   ],
+   "population_s8": [
+    0.5901960784313726,
+    0.8767156862745098,
+    0.8808823529411764,
+    0.9218137254901961,
+    0.933578431372549,
+    0.9147058823529411,
+    0.9088235294117647,
+    0.9264705882352942,
+    0.9441176470588235,
+    0.9637254901960784,
+    0.9823529411764705
+   ],
+   "final": {
+    "nominal": 1.0,
+    "miss_m": 1.4976485082879663,
+    "random": 0.9993127893518519,
+    "alpha_0": 0.9997287326388888,
+    "hardest": 0.9188548900462963,
+    "fresh": [
+     0.9982277199074074,
+     0.9998372395833334,
+     0.9462348090277778,
+     0.8215603298611112
+    ],
+    "fresh_s8": [
+     0.9923502604166666,
+     0.9986979166666666,
+     0.5638020833333334,
+     0.197265625
+    ]
+   }
+  },
+  {
+   "seed": 1271828,
+   "accepted": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "rounds": [
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s0",
+     "s8": 0.9716796875
+    },
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s1",
+     "s8": 0.01025390625
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s0",
+     "s8": 0.0009765625
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s1",
+     "s8": 0.0
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s0",
+     "s8": 0.4599609375
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s1",
+     "s8": 0.81396484375
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s0",
+     "s8": 0.02001953125
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s1",
+     "s8": 0.41015625
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s0",
+     "s8": 0.70849609375
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s1",
+     "s8": 0.71142578125
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s0",
+     "s8": 0.55126953125
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s1",
+     "s8": 0.59814453125
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s0",
+     "s8": 0.65380859375
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s1",
+     "s8": 0.95556640625
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s0",
+     "s8": 0.5322265625
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s1",
+     "s8": 0.94384765625
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s0",
+     "s8": 0.96240234375
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s1",
+     "s8": 0.99609375
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s0",
+     "s8": 0.974609375
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s1",
+     "s8": 0.99560546875
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s0",
+     "s8": 0.97509765625
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s1",
+     "s8": 0.99755859375
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s0",
+     "s8": 0.73876953125
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s1",
+     "s8": 0.72802734375
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s0",
+     "s8": 0.1357421875
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s1",
+     "s8": 0.69482421875
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s0",
+     "s8": 0.4521484375
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s1",
+     "s8": 0.982421875
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s0",
+     "s8": 0.93505859375
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s1",
+     "s8": 0.80615234375
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s0",
+     "s8": 0.9560546875
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s1",
+     "s8": 0.185546875
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s0",
+     "s8": 0.9775390625
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s1",
+     "s8": 0.3916015625
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s0",
+     "s8": 0.125
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s1",
+     "s8": 0.29052734375
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s0",
+     "s8": 0.9990234375
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s1",
+     "s8": 0.986328125
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s0",
+     "s8": 0.998046875
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s1",
+     "s8": 0.99462890625
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s0",
+     "s8": 0.990234375
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s1",
+     "s8": 0.98291015625
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s0",
+     "s8": 0.07421875
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s1",
+     "s8": 0.36572265625
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s0",
+     "s8": 0.99658203125
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s1",
+     "s8": 1.0
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s0",
+     "s8": 0.42529296875
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s1",
+     "s8": 0.998046875
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s0",
+     "s8": 1.0
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s1",
+     "s8": 0.9384765625
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s0",
+     "s8": 0.78125
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s1",
+     "s8": 0.99560546875
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s0",
+     "s8": 0.94287109375
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s1",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s0",
+     "s8": 0.86279296875
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s1",
+     "s8": 0.99609375
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s1",
+     "s8": 0.998046875
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s0",
+     "s8": 0.671875
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s1",
+     "s8": 0.94140625
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s0",
+     "s8": 0.9990234375
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s1",
+     "s8": 1.0
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s1",
+     "s8": 0.9794921875
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s0",
+     "s8": 0.85205078125
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s1",
+     "s8": 0.9638671875
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s0",
+     "s8": 0.56787109375
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s1",
+     "s8": 0.46484375
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s0",
+     "s8": 0.72265625
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s1",
+     "s8": 1.0
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s0",
+     "s8": 0.98876953125
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s1",
+     "s8": 0.93408203125
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s0",
+     "s8": 0.97021484375
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s1",
+     "s8": 0.85302734375
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s0",
+     "s8": 0.40966796875
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s1",
+     "s8": 0.24853515625
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s1",
+     "s8": 1.0
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s0",
+     "s8": 1.0
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s1",
+     "s8": 0.9951171875
+    }
+   ],
+   "population_s8": [
+    0.586847389558233,
+    0.8195281124497992,
+    0.8888052208835341,
+    0.8220381526104418,
+    0.9091365461847389,
+    0.9154116465863454,
+    0.954066265060241,
+    0.9610943775100401,
+    0.9538152610441768,
+    0.9658634538152611,
+    0.9851907630522088
+   ],
+   "final": {
+    "nominal": 1.0,
+    "miss_m": 1.6302606683845322,
+    "random": 0.9998914930555556,
+    "alpha_0": 0.9992766203703703,
+    "hardest": 0.9524558738425926,
+    "fresh": [
+     0.9992947048611112,
+     0.9264865451388888,
+     0.9914098668981481,
+     0.9070095486111112
+    ],
+    "fresh_s8": [
+     0.99462890625,
+     0.6990559895833334,
+     0.9407552083333334,
+     0.52001953125
+    ]
+   }
+  },
+  {
+   "seed": 2271828,
+   "accepted": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "rounds": [
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s0",
+     "s8": 0.7763671875
+    },
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s1",
+     "s8": 0.138671875
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s0",
+     "s8": 0.00048828125
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s1",
+     "s8": 0.0
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s0",
+     "s8": 0.9296875
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s1",
+     "s8": 0.9443359375
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s0",
+     "s8": 0.14892578125
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s1",
+     "s8": 0.81591796875
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s0",
+     "s8": 0.359375
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s1",
+     "s8": 0.44873046875
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s0",
+     "s8": 0.97705078125
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s1",
+     "s8": 0.93896484375
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s0",
+     "s8": 0.8642578125
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s1",
+     "s8": 0.9892578125
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s0",
+     "s8": 0.78369140625
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s1",
+     "s8": 0.98876953125
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s0",
+     "s8": 0.89794921875
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s1",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s0",
+     "s8": 0.98974609375
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s1",
+     "s8": 0.9853515625
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s1",
+     "s8": 1.0
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s0",
+     "s8": 0.96923828125
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s1",
+     "s8": 0.98291015625
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s0",
+     "s8": 0.939453125
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s1",
+     "s8": 0.771484375
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s0",
+     "s8": 0.9951171875
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s1",
+     "s8": 0.9921875
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s0",
+     "s8": 0.98828125
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s1",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s0",
+     "s8": 1.0
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s1",
+     "s8": 0.66162109375
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s0",
+     "s8": 0.71533203125
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s1",
+     "s8": 0.97998046875
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s0",
+     "s8": 0.92529296875
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s1",
+     "s8": 0.9560546875
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s0",
+     "s8": 0.96875
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s1",
+     "s8": 0.9912109375
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s0",
+     "s8": 0.9990234375
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s1",
+     "s8": 0.49560546875
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s0",
+     "s8": 0.9560546875
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s1",
+     "s8": 0.9970703125
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s0",
+     "s8": 0.89990234375
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s1",
+     "s8": 0.9921875
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s0",
+     "s8": 0.86279296875
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s1",
+     "s8": 0.9990234375
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s0",
+     "s8": 1.0
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s1",
+     "s8": 0.9375
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s0",
+     "s8": 0.98291015625
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s1",
+     "s8": 0.861328125
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s0",
+     "s8": 0.99560546875
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s1",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s0",
+     "s8": 0.95556640625
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s1",
+     "s8": 0.9931640625
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s0",
+     "s8": 1.0
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s1",
+     "s8": 1.0
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s0",
+     "s8": 0.9833984375
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s1",
+     "s8": 0.30517578125
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s0",
+     "s8": 0.81787109375
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s1",
+     "s8": 1.0
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s0",
+     "s8": 0.9814453125
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s1",
+     "s8": 0.998046875
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s0",
+     "s8": 0.9912109375
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s1",
+     "s8": 0.96728515625
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s1",
+     "s8": 0.98388671875
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s0",
+     "s8": 0.75244140625
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s1",
+     "s8": 0.99462890625
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s0",
+     "s8": 0.98583984375
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s1",
+     "s8": 0.99658203125
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s0",
+     "s8": 0.95068359375
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s1",
+     "s8": 0.2666015625
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s1",
+     "s8": 0.7734375
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s1",
+     "s8": 0.9912109375
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s0",
+     "s8": 0.94189453125
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s1",
+     "s8": 0.9658203125
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s0",
+     "s8": 0.998046875
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s1",
+     "s8": 0.9296875
+    }
+   ],
+   "population_s8": [
+    0.670933734939759,
+    0.8835341365461847,
+    0.9487951807228916,
+    0.9437751004016064,
+    0.96285140562249,
+    0.967871485943775,
+    0.9648594377510039,
+    0.9648594377510039,
+    0.9769076305220883,
+    0.9819277108433735,
+    0.9799196787148594
+   ],
+   "final": {
+    "nominal": 1.0,
+    "miss_m": 2.020890686971446,
+    "random": 0.9999457465277778,
+    "alpha_0": 0.9992766203703703,
+    "hardest": 0.9792570891203703,
+    "fresh": [
+     0.9996744791666666,
+     0.9997106481481481,
+     0.9993851273148148,
+     0.9961299189814815
+    ],
+    "fresh_s8": [
+     0.998046875,
+     0.9977213541666666,
+     0.99658203125,
+     0.98291015625
+    ]
+   }
+  },
+  {
+   "seed": 3271828,
+   "accepted": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "rounds": [
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s0",
+     "s8": 0.01123046875
+    },
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s1",
+     "s8": 0.06640625
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s0",
+     "s8": 0.0
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s1",
+     "s8": 0.0
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s0",
+     "s8": 0.1123046875
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s1",
+     "s8": 0.6474609375
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s0",
+     "s8": 0.58447265625
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s1",
+     "s8": 0.0068359375
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s0",
+     "s8": 0.9931640625
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s1",
+     "s8": 0.984375
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s0",
+     "s8": 0.99267578125
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s1",
+     "s8": 0.4384765625
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s0",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s1",
+     "s8": 0.91943359375
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s0",
+     "s8": 0.93408203125
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s1",
+     "s8": 0.99365234375
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s0",
+     "s8": 0.72900390625
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s1",
+     "s8": 0.9228515625
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s0",
+     "s8": 0.82275390625
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s1",
+     "s8": 0.7578125
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s0",
+     "s8": 0.892578125
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s1",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s0",
+     "s8": 0.52587890625
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s1",
+     "s8": 0.99755859375
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s0",
+     "s8": 0.990234375
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s1",
+     "s8": 0.99267578125
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s0",
+     "s8": 0.99072265625
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s1",
+     "s8": 0.99609375
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s0",
+     "s8": 1.0
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s1",
+     "s8": 0.998046875
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s0",
+     "s8": 0.9560546875
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s1",
+     "s8": 0.98779296875
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s0",
+     "s8": 0.99658203125
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s1",
+     "s8": 0.99609375
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s0",
+     "s8": 0.98681640625
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s1",
+     "s8": 0.740234375
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s0",
+     "s8": 0.982421875
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s1",
+     "s8": 0.98388671875
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s0",
+     "s8": 0.99560546875
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s1",
+     "s8": 0.9990234375
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s0",
+     "s8": 0.927734375
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s1",
+     "s8": 0.95556640625
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s0",
+     "s8": 0.87548828125
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s1",
+     "s8": 0.99365234375
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s0",
+     "s8": 0.98095703125
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s1",
+     "s8": 0.98583984375
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s0",
+     "s8": 0.78369140625
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s1",
+     "s8": 0.990234375
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s0",
+     "s8": 0.91162109375
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s1",
+     "s8": 0.9912109375
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s0",
+     "s8": 0.54541015625
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s1",
+     "s8": 0.80517578125
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s0",
+     "s8": 0.92529296875
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s1",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s0",
+     "s8": 0.85986328125
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s1",
+     "s8": 0.7275390625
+    }
+   ]
+  },
+  {
+   "seed": 4271828,
+   "accepted": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "rounds": [
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s0",
+     "s8": 0.0341796875
+    },
+    {
+     "round": 1,
+     "strategy": "scratch",
+     "name": "r00-attacker-scratch-s1",
+     "s8": 0.609375
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s0",
+     "s8": 0.0
+    },
+    {
+     "round": 1,
+     "strategy": "warm",
+     "name": "r00-attacker-warm-s1",
+     "s8": 0.00048828125
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s0",
+     "s8": 0.4599609375
+    },
+    {
+     "round": 1,
+     "strategy": "midrange",
+     "name": "r00-attacker-midrange-s1",
+     "s8": 0.6552734375
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s0",
+     "s8": 0.013671875
+    },
+    {
+     "round": 1,
+     "strategy": "history",
+     "name": "r00-attacker-history-s1",
+     "s8": 0.01025390625
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s0",
+     "s8": 0.93212890625
+    },
+    {
+     "round": 2,
+     "strategy": "scratch",
+     "name": "r01-attacker-scratch-s1",
+     "s8": 0.08642578125
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s0",
+     "s8": 0.88525390625
+    },
+    {
+     "round": 2,
+     "strategy": "warm",
+     "name": "r01-attacker-warm-s1",
+     "s8": 0.47265625
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s0",
+     "s8": 0.88623046875
+    },
+    {
+     "round": 2,
+     "strategy": "midrange",
+     "name": "r01-attacker-midrange-s1",
+     "s8": 0.9208984375
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s0",
+     "s8": 0.97802734375
+    },
+    {
+     "round": 2,
+     "strategy": "history",
+     "name": "r01-attacker-history-s1",
+     "s8": 0.91357421875
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s0",
+     "s8": 0.98291015625
+    },
+    {
+     "round": 3,
+     "strategy": "scratch",
+     "name": "r02-attacker-scratch-s1",
+     "s8": 0.234375
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s0",
+     "s8": 0.1748046875
+    },
+    {
+     "round": 3,
+     "strategy": "warm",
+     "name": "r02-attacker-warm-s1",
+     "s8": 0.91552734375
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s0",
+     "s8": 0.88037109375
+    },
+    {
+     "round": 3,
+     "strategy": "midrange",
+     "name": "r02-attacker-midrange-s1",
+     "s8": 0.99267578125
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s0",
+     "s8": 0.44677734375
+    },
+    {
+     "round": 3,
+     "strategy": "history",
+     "name": "r02-attacker-history-s1",
+     "s8": 0.9970703125
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s0",
+     "s8": 0.6396484375
+    },
+    {
+     "round": 4,
+     "strategy": "scratch",
+     "name": "r03-attacker-scratch-s1",
+     "s8": 0.998046875
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s0",
+     "s8": 0.72607421875
+    },
+    {
+     "round": 4,
+     "strategy": "warm",
+     "name": "r03-attacker-warm-s1",
+     "s8": 0.798828125
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s0",
+     "s8": 1.0
+    },
+    {
+     "round": 4,
+     "strategy": "midrange",
+     "name": "r03-attacker-midrange-s1",
+     "s8": 0.93896484375
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s0",
+     "s8": 0.97021484375
+    },
+    {
+     "round": 4,
+     "strategy": "history",
+     "name": "r03-attacker-history-s1",
+     "s8": 0.9375
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s0",
+     "s8": 0.99267578125
+    },
+    {
+     "round": 5,
+     "strategy": "scratch",
+     "name": "r04-attacker-scratch-s1",
+     "s8": 0.18017578125
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s0",
+     "s8": 0.31982421875
+    },
+    {
+     "round": 5,
+     "strategy": "warm",
+     "name": "r04-attacker-warm-s1",
+     "s8": 0.4375
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s0",
+     "s8": 0.9638671875
+    },
+    {
+     "round": 5,
+     "strategy": "midrange",
+     "name": "r04-attacker-midrange-s1",
+     "s8": 0.8876953125
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s0",
+     "s8": 0.599609375
+    },
+    {
+     "round": 5,
+     "strategy": "history",
+     "name": "r04-attacker-history-s1",
+     "s8": 0.99267578125
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s0",
+     "s8": 0.193359375
+    },
+    {
+     "round": 6,
+     "strategy": "scratch",
+     "name": "r05-attacker-scratch-s1",
+     "s8": 0.69189453125
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s0",
+     "s8": 0.17138671875
+    },
+    {
+     "round": 6,
+     "strategy": "warm",
+     "name": "r05-attacker-warm-s1",
+     "s8": 0.34375
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s0",
+     "s8": 0.95263671875
+    },
+    {
+     "round": 6,
+     "strategy": "midrange",
+     "name": "r05-attacker-midrange-s1",
+     "s8": 0.998046875
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s0",
+     "s8": 0.97509765625
+    },
+    {
+     "round": 6,
+     "strategy": "history",
+     "name": "r05-attacker-history-s1",
+     "s8": 0.9931640625
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s0",
+     "s8": 0.2607421875
+    },
+    {
+     "round": 7,
+     "strategy": "scratch",
+     "name": "r06-attacker-scratch-s1",
+     "s8": 0.8935546875
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s0",
+     "s8": 0.52783203125
+    },
+    {
+     "round": 7,
+     "strategy": "warm",
+     "name": "r06-attacker-warm-s1",
+     "s8": 0.40087890625
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s0",
+     "s8": 0.953125
+    },
+    {
+     "round": 7,
+     "strategy": "midrange",
+     "name": "r06-attacker-midrange-s1",
+     "s8": 0.98095703125
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s0",
+     "s8": 0.98876953125
+    },
+    {
+     "round": 7,
+     "strategy": "history",
+     "name": "r06-attacker-history-s1",
+     "s8": 0.81884765625
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s0",
+     "s8": 0.98291015625
+    },
+    {
+     "round": 8,
+     "strategy": "scratch",
+     "name": "r07-attacker-scratch-s1",
+     "s8": 0.87158203125
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s0",
+     "s8": 0.08740234375
+    },
+    {
+     "round": 8,
+     "strategy": "warm",
+     "name": "r07-attacker-warm-s1",
+     "s8": 0.107421875
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 8,
+     "strategy": "midrange",
+     "name": "r07-attacker-midrange-s1",
+     "s8": 0.99951171875
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s0",
+     "s8": 0.306640625
+    },
+    {
+     "round": 8,
+     "strategy": "history",
+     "name": "r07-attacker-history-s1",
+     "s8": 0.912109375
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s0",
+     "s8": 0.79345703125
+    },
+    {
+     "round": 9,
+     "strategy": "scratch",
+     "name": "r08-attacker-scratch-s1",
+     "s8": 0.9921875
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s0",
+     "s8": 0.77587890625
+    },
+    {
+     "round": 9,
+     "strategy": "warm",
+     "name": "r08-attacker-warm-s1",
+     "s8": 0.70751953125
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s0",
+     "s8": 0.98095703125
+    },
+    {
+     "round": 9,
+     "strategy": "midrange",
+     "name": "r08-attacker-midrange-s1",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s0",
+     "s8": 0.97509765625
+    },
+    {
+     "round": 9,
+     "strategy": "history",
+     "name": "r08-attacker-history-s1",
+     "s8": 0.98779296875
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s0",
+     "s8": 0.98291015625
+    },
+    {
+     "round": 10,
+     "strategy": "scratch",
+     "name": "r09-attacker-scratch-s1",
+     "s8": 0.88134765625
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s0",
+     "s8": 0.8408203125
+    },
+    {
+     "round": 10,
+     "strategy": "warm",
+     "name": "r09-attacker-warm-s1",
+     "s8": 0.986328125
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s0",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 10,
+     "strategy": "midrange",
+     "name": "r09-attacker-midrange-s1",
+     "s8": 0.99853515625
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s0",
+     "s8": 0.89453125
+    },
+    {
+     "round": 10,
+     "strategy": "history",
+     "name": "r09-attacker-history-s1",
+     "s8": 0.93310546875
+    }
+   ],
+   "population_s8": [
+    0.6192269076305221,
+    0.8323293172690762,
+    0.842871485943775,
+    0.8654618473895582,
+    0.8604417670682731,
+    0.893574297188755,
+    0.9149096385542169,
+    0.9226907630522088,
+    0.9578313253012049,
+    0.9688755020080322,
+    0.9789156626506024
+   ],
+   "final": {
+    "nominal": 1.0,
+    "miss_m": 1.515875953560074,
+    "random": 0.9998553240740741,
+    "alpha_0": 0.9998372395833334,
+    "hardest": 0.9822410300925926,
+    "fresh": [
+     1.0,
+     0.5630967881944444,
+     0.9980649594907407,
+     0.9998914930555556
+    ],
+    "fresh_s8": [
+     1.0,
+     0.15022786458333334,
+     0.9832356770833334,
+     0.9991861979166666
+    ]
+   }
+  }
+ ]
+}

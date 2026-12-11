@@ -1,4 +1,4 @@
-"""Fig. 11: the adversary with channel groups switched off, and when its RCS outages hit.
+"""Fig. 12: the adversary with channel groups switched off, and when its RCS outages hit.
 
 ABL lists adversary channel groups to switch off, joined by '+': force, torque, thrust and
 misalign (commands set to 0) and rcs (outage scores set to -1, so no unit fails). 'none'

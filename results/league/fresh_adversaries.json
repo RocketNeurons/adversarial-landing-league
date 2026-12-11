@@ -1,0 +1,2890 @@
+{
+ "seeds": [
+  92011,
+  93020,
+  94038
+ ],
+ "episodes": 2048,
+ "rows": [
+  {
+   "lander": "pi_0",
+   "mean": 0.11610243055555555,
+   "by_severity": {
+    "0": 0.9977213541666666,
+    "0.0625": 0.04345703125,
+    "0.125": 0.0037434895833333335,
+    "0.1875": 0.0,
+    "0.25": 0.0,
+    "0.3125": 0.0,
+    "0.375": 0.0,
+    "0.4375": 0.0,
+    "0.5": 0.0
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.0400390625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.04150390625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.048828125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.005859375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.00244140625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.0029296875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    }
+   ],
+   "adversary": "fresh-r10-0"
+  },
+  {
+   "lander": "pi_0",
+   "mean": 0.13930483217592593,
+   "by_severity": {
+    "0": 0.9977213541666666,
+    "0.0625": 0.24235026041666666,
+    "0.125": 0.01318359375,
+    "0.1875": 0.00048828125,
+    "0.25": 0.0,
+    "0.3125": 0.0,
+    "0.375": 0.0,
+    "0.4375": 0.0,
+    "0.5": 0.0
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.240234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.24169921875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.2451171875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.01220703125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.013671875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.013671875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0009765625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.00048828125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    }
+   ],
+   "adversary": "fresh-r10-1"
+  },
+  {
+   "lander": "pi_0",
+   "mean": 0.11566840277777778,
+   "by_severity": {
+    "0": 0.9977213541666666,
+    "0.0625": 0.014973958333333334,
+    "0.125": 0.027018229166666668,
+    "0.1875": 0.0011393229166666667,
+    "0.25": 0.00016276041666666666,
+    "0.3125": 0.0,
+    "0.375": 0.0,
+    "0.4375": 0.0,
+    "0.5": 0.0
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.01416015625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.013671875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.01708984375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.025390625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.0283203125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.02734375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.00146484375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.00048828125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.00146484375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.00048828125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    }
+   ],
+   "adversary": "fresh-r10-2"
+  },
+  {
+   "lander": "pi_0",
+   "mean": 0.11183449074074073,
+   "by_severity": {
+    "0": 0.9977213541666666,
+    "0.0625": 0.0087890625,
+    "0.125": 0.0,
+    "0.1875": 0.0,
+    "0.25": 0.0,
+    "0.3125": 0.0,
+    "0.375": 0.0,
+    "0.4375": 0.0,
+    "0.5": 0.0
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.00927734375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.0068359375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.01025390625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0
+    }
+   ],
+   "adversary": "fresh-r10-3"
+  },
+  {
+   "lander": "pi_S",
+   "mean": 0.9864908854166666,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 0.99951171875,
+    "0.125": 0.9988606770833334,
+    "0.1875": 0.9982096354166666,
+    "0.25": 0.9967447916666666,
+    "0.3125": 0.99365234375,
+    "0.375": 0.9899088541666666,
+    "0.4375": 0.9736328125,
+    "0.5": 0.9278971354166666
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.998046875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.9951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9921875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99267578125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.98876953125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99169921875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9892578125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.97216796875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.9736328125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.97509765625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.921875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.9296875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.93212890625
+    }
+   ],
+   "adversary": "fresh-r10-0"
+  },
+  {
+   "lander": "pi_S",
+   "mean": 0.9736508969907407,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 0.99951171875,
+    "0.125": 0.9982096354166666,
+    "0.1875": 0.994140625,
+    "0.25": 0.99169921875,
+    "0.3125": 0.9876302083333334,
+    "0.375": 0.9788411458333334,
+    "0.4375": 0.9542643229166666,
+    "0.5": 0.8585611979166666
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9970703125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99072265625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99560546875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.98876953125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99169921875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99462890625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.98583984375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.98583984375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9912109375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9736328125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.97900390625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.98388671875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.95458984375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.9521484375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.9560546875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.865234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.8544921875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.85595703125
+    }
+   ],
+   "adversary": "fresh-r10-1"
+  },
+  {
+   "lander": "pi_S",
+   "mean": 0.9920789930555556,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 0.9990234375,
+    "0.1875": 0.9970703125,
+    "0.25": 0.9967447916666666,
+    "0.3125": 0.9928385416666666,
+    "0.375": 0.9894205729166666,
+    "0.4375": 0.9853515625,
+    "0.5": 0.96826171875
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99560546875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.9970703125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99462890625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.998046875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99072265625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9931640625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99462890625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.98876953125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9873046875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9921875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.98486328125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.9833984375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.98779296875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.96826171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.970703125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.9658203125
+    }
+   ],
+   "adversary": "fresh-r10-2"
+  },
+  {
+   "lander": "pi_S",
+   "mean": 0.7870912905092593,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 0.9990234375,
+    "0.125": 0.9993489583333334,
+    "0.1875": 0.9983723958333334,
+    "0.25": 0.9925130208333334,
+    "0.3125": 0.9510091145833334,
+    "0.375": 0.7586263020833334,
+    "0.4375": 0.32373046875,
+    "0.5": 0.061197916666666664
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99169921875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99365234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.9921875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.95361328125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9482421875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.7744140625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.75341796875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.748046875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.31689453125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.35205078125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.30224609375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.06201171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.0615234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.06005859375
+    }
+   ],
+   "adversary": "fresh-r10-3"
+  },
+  {
+   "lander": "pi_L_08",
+   "mean": 0.9166666666666666,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 1.0,
+    "0.1875": 1.0,
+    "0.25": 1.0,
+    "0.3125": 0.9998372395833334,
+    "0.375": 0.98095703125,
+    "0.4375": 0.7745768229166666,
+    "0.5": 0.49462890625
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9794921875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9814453125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.98193359375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.7734375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.77001953125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.7802734375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.47802734375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.49951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.50634765625
+    }
+   ],
+   "adversary": "fresh-r08-0"
+  },
+  {
+   "lander": "pi_L_08",
+   "mean": 0.9958948206018517,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 1.0,
+    "0.1875": 1.0,
+    "0.25": 0.9998372395833334,
+    "0.3125": 0.9986979166666666,
+    "0.375": 0.99658203125,
+    "0.4375": 0.990234375,
+    "0.5": 0.9777018229166666
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99365234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.98779296875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99072265625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.9921875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.97509765625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.98193359375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.97607421875
+    }
+   ],
+   "adversary": "fresh-r08-1"
+  },
+  {
+   "lander": "pi_L_08",
+   "mean": 0.9990053530092593,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 0.9998372395833334,
+    "0.1875": 1.0,
+    "0.25": 0.9990234375,
+    "0.3125": 0.9996744791666666,
+    "0.375": 0.99951171875,
+    "0.4375": 0.9983723958333334,
+    "0.5": 0.99462890625
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.998046875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.9951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.9951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.99365234375
+    }
+   ],
+   "adversary": "fresh-r08-2"
+  },
+  {
+   "lander": "pi_L_08",
+   "mean": 0.9984628182870371,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 1.0,
+    "0.1875": 0.9998372395833334,
+    "0.25": 0.9996744791666666,
+    "0.3125": 0.9990234375,
+    "0.375": 0.9983723958333334,
+    "0.4375": 0.9970703125,
+    "0.5": 0.9921875
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.998046875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.99072265625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.9931640625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.99267578125
+    }
+   ],
+   "adversary": "fresh-r08-3"
+  },
+  {
+   "lander": "pi_L_10",
+   "mean": 0.9982277199074073,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 0.9998372395833334,
+    "0.125": 0.9996744791666666,
+    "0.1875": 0.99951171875,
+    "0.25": 0.9991861979166666,
+    "0.3125": 0.9988606770833334,
+    "0.375": 0.9982096354166666,
+    "0.4375": 0.9964192708333334,
+    "0.5": 0.9923502604166666
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99755859375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.998046875
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99658203125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99658203125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.98974609375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.99365234375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.99365234375
+    }
+   ],
+   "adversary": "fresh-r10-0"
+  },
+  {
+   "lander": "pi_L_10",
+   "mean": 0.9998372395833334,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 1.0,
+    "0.1875": 1.0,
+    "0.25": 1.0,
+    "0.3125": 1.0,
+    "0.375": 1.0,
+    "0.4375": 0.9998372395833334,
+    "0.5": 0.9986979166666666
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.99853515625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    }
+   ],
+   "adversary": "fresh-r10-1"
+  },
+  {
+   "lander": "pi_L_10",
+   "mean": 0.9462348090277778,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 1.0,
+    "0.1875": 1.0,
+    "0.25": 1.0,
+    "0.3125": 1.0,
+    "0.375": 0.99951171875,
+    "0.4375": 0.9527994791666666,
+    "0.5": 0.5638020833333334
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.99951171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.9990234375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.94482421875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.94775390625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.9658203125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.56201171875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.56494140625
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.564453125
+    }
+   ],
+   "adversary": "fresh-r10-2"
+  },
+  {
+   "lander": "pi_L_10",
+   "mean": 0.8215603298611112,
+   "by_severity": {
+    "0": 1.0,
+    "0.0625": 1.0,
+    "0.125": 1.0,
+    "0.1875": 0.9959309895833334,
+    "0.25": 0.9718424479166666,
+    "0.3125": 0.9508463541666666,
+    "0.375": 0.80126953125,
+    "0.4375": 0.4768880208333333,
+    "0.5": 0.197265625
+   },
+   "points": [
+    {
+     "seed": 92011,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.0625,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 93020,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 94038,
+     "severity": 0.125,
+     "episodes": 2048,
+     "success_rate": 1.0
+    },
+    {
+     "seed": 92011,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99609375
+    },
+    {
+     "seed": 93020,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.9951171875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.1875,
+     "episodes": 2048,
+     "success_rate": 0.99658203125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.9736328125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.96875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.25,
+     "episodes": 2048,
+     "success_rate": 0.97314453125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.94921875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.94482421875
+    },
+    {
+     "seed": 94038,
+     "severity": 0.3125,
+     "episodes": 2048,
+     "success_rate": 0.95849609375
+    },
+    {
+     "seed": 92011,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.81103515625
+    },
+    {
+     "seed": 93020,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.7939453125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.375,
+     "episodes": 2048,
+     "success_rate": 0.798828125
+    },
+    {
+     "seed": 92011,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.47705078125
+    },
+    {
+     "seed": 93020,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.470703125
+    },
+    {
+     "seed": 94038,
+     "severity": 0.4375,
+     "episodes": 2048,
+     "success_rate": 0.48291015625
+    },
+    {
+     "seed": 92011,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.1982421875
+    },
+    {
+     "seed": 93020,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.1943359375
+    },
+    {
+     "seed": 94038,
+     "severity": 0.5,
+     "episodes": 2048,
+     "success_rate": 0.19921875
+    }
+   ],
+   "adversary": "fresh-r10-3"
+  }
+ ]
+}

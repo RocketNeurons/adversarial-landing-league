@@ -1,4 +1,4 @@
-"""Fig. 11 of the paper: how the first adversary alpha_0 wins against pi_S.
+"""Fig. 12 of the paper: how the first adversary alpha_0 wins against pi_S.
 
 a) Success of pi_S against alpha_0 with groups of its channels switched off,
    by severity, with 95 % Wilson intervals.
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import PercentFormatter
 
-from style import (ATTACK, ATTACK_DARK, DATA, FULL, GRID, INK, LS_ATTACK,
+from style import (ATTACK, ATTACK_DARK, BG, DATA, FULL, GRID, INK, LS_ATTACK,
                    ROBUST, letter, save, setup, slev, tint, wilson)
 
 setup()
@@ -82,7 +82,9 @@ for (share, _), off, color, label in ((rnd, -w / 2, ROBUST, "structured random")
     bx.bar(np.arange(16) + off, share, width=w, color=color, alpha=0.9, lw=0, label=label)
 for j in (3.5, 7.5, 11.5):
     bx.axvline(j, color=GRID, lw=0.8)
-bx.legend(loc="upper right", bbox_to_anchor=(1.0, 1.0), fontsize=5.9)
+bx.legend(loc="upper left", bbox_to_anchor=(0.0, 0.955), fontsize=5.8, handlelength=0.8,
+          handletextpad=0.45, labelspacing=0.35, borderaxespad=0.3, borderpad=0.1, frameon=True,
+          facecolor=BG, edgecolor="none", framealpha=1)     # between two gridlines
 bx.set_xticks(range(16))
 bx.set_xticklabels(units, fontsize=5.4, rotation=90)
 bx.set_xlim(-0.6, 15.6)

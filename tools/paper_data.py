@@ -9,12 +9,16 @@ Every job is one evaluation (league.train --eval-only) on the first held-out coh
     traces                   probe_trace: full state of every lane until its first episode
                              ends (Figs. 2, 3, 9)
     ablation                 probe_ablation: pi_S against alpha_0 with channel groups
-                             switched off (Fig. 11)
+                             switched off (Fig. 12)
+    repeats                  probe_landing for the repeated leagues (band of Fig. 8a): pi_S
+                             and their landers against the whole population of their league,
+                             32 more jobs once their policies are in checkpoints/repeats
 Conditions: nominal, random<s> (structured random laws), alpha<s> (alpha_0), strong<s>
 (the hardest adversary of pi_L^(8) in the round-8 audit), fresh0<s> and fresh1<s> (fresh
 adversaries of the round-8 audit), gfresh0<s> (of the round-10 audit), pool<s> (the
 round-8 test set of 67 adversaries) and full<s> (all 85). Existing outputs are skipped,
-so a rerun resumes. All 98 jobs take about two hours on one GPU, 6 at a time.
+so a rerun resumes. The 98 jobs of the paper's league take about two hours on one GPU, 6 at
+a time.
 
     python tools/paper_data.py --out runs/paper_data [--jobs 6] [--only landing] [--dry]
 """
@@ -48,10 +52,9 @@ def released(path):
     return CK / "adversaries" / f"{job}.pt"
 
 
-def pool_file(out, name, paths):
+def pool_file(out, name, files):
     """Opponent pool of learned adversaries, in the given order (the order sets the lanes)."""
-    paths = list(dict.fromkeys(paths))
-    checkpoints = [dict(path=str(released(p)), weight=1.0, name=released(p).stem) for p in paths]
+    checkpoints = [dict(path=str(f), weight=1.0, name=f.stem) for f in dict.fromkeys(files)]
     pool = dict(nominal_weight=0.0, stochastic_weight=0.0, learned_weight=1.0,
                 stochastic_rho=0.985, stochastic_sigma=0.65,
                 stochastic_families={"structured": 1.0}, checkpoints=checkpoints)
@@ -67,7 +70,8 @@ def setup(out):
     random_pool.write_text(json.dumps(dict(
         nominal_weight=0.0, stochastic_weight=1.0, learned_weight=0.0, stochastic_rho=0.985,
         stochastic_sigma=0.65, stochastic_families={"structured": 1.0}, checkpoints=[])))
-    population = r10["archive"] + r8["fresh"] + r10["fresh"]
+    round8 = [released(p) for p in r8["archive"] + r8["fresh"]]
+    everyone = [released(p) for p in r10["archive"] + r8["fresh"] + r10["fresh"]]
     opponents = {
         "random": ["--opponent-pool", str(random_pool)],
         "alpha": ["--adversary-checkpoint", str(CK / "alpha_0.pt")],
@@ -75,9 +79,8 @@ def setup(out):
         "fresh0": ["--adversary-checkpoint", str(released(r8["fresh"][0]))],
         "fresh1": ["--adversary-checkpoint", str(released(r8["fresh"][1]))],
         "gfresh0": ["--adversary-checkpoint", str(released(r10["fresh"][0]))],
-        "pool": ["--opponent-pool",
-                 str(pool_file(out, "pool_round8", r8["archive"] + r8["fresh"]))],
-        "full": ["--opponent-pool", str(pool_file(out, "pool_all", population))],
+        "pool": ["--opponent-pool", str(pool_file(out, "pool_round8", round8))],
+        "full": ["--opponent-pool", str(pool_file(out, "pool_all", everyone))],
     }
     config = out / "eval_92011.ini"
     evaluate.write_config(config, 92011)
@@ -89,12 +92,12 @@ def lander(tag):
     return fixed.get(tag) or CK / f"pi_L_{int(tag[1:]):02d}.pt"
 
 
-def job(out, opponents, config, device, kind, tag, cond, lanes, episodes, abl=None):
+def job(out, opponents, config, device, kind, tag, cond, lanes, episodes, abl=None,
+        checkpoint=None):
     name = f"{tag}_{cond}" + (f"_abl-{abl}" if abl else "")
     folder = out / kind
-    probe = {"traces": "probe_trace.py", "landing": "probe_landing.py",
-             "landing_full_population": "probe_landing.py",
-             "ablation": "probe_ablation.py"}[kind]
+    probe = {"traces": "probe_trace.py", "ablation": "probe_ablation.py"}.get(
+        kind, "probe_landing.py")
     if cond == "nominal":
         args = ["--zero-adversary", "--severity-min", "0", "--severity-max", "0"]
     else:
@@ -104,7 +107,7 @@ def job(out, opponents, config, device, kind, tag, cond, lanes, episodes, abl=No
     command = [sys.executable, str(REPO / "tools/probes" / probe), "--config", str(config),
                "--train-role", "lander", "--eval-only", "--eval-sampling", "lane-quota",
                "--severity-bins", "1", "--device", device, "--stochastic-lander-eval",
-               "--lander-checkpoint", str(lander(tag)), "--total-agents", str(lanes),
+               "--lander-checkpoint", str(checkpoint or lander(tag)), "--total-agents", str(lanes),
                "--eval-episodes", str(episodes), *args,
                "--eval-output", str(folder / f"{name}.eval.json")]
     suffix = ".npz" if kind == "traces" else ".probe.json"
@@ -145,6 +148,25 @@ def jobs(out, opponents, config, device):
     return J
 
 
+def repeat_jobs(out, config, device):
+    """pi_S and the landers of every finished repeat against the population of their league, in
+    the order of the paper's: alpha_0, the 80 adversaries and the two of the audit."""
+    J = []
+    names = [f"r{r:02d}-attacker-{s}-s{i}" for r in range(10)
+             for s in ("scratch", "warm", "midrange", "history") for i in (0, 1)]
+    for folder in sorted((CK / "repeats").glob("seed*")):
+        landers = {f"L{int(p.stem[5:])}": p for p in sorted(folder.glob("pi_L_*.pt"))}
+        if "L10" not in landers:  # the repeat that stopped in its seventh round
+            continue
+        population = [CK / "alpha_0.pt",
+                      *(folder / "adversaries" / f"{n}.pt" for n in names + ["fresh-0", "fresh-1"])]
+        pool = {"full": ["--opponent-pool", str(pool_file(out, f"pool_{folder.name}", population))]}
+        for tag, checkpoint in {"PS": CK / "pi_S.pt", **landers}.items():
+            J.append(job(out, pool, config, device, f"repeats/{folder.name}", tag, "full0.5", 256,
+                         1024, checkpoint=checkpoint))
+    return J
+
+
 def run(j):
     name, folder, suffix, command, env = j
     folder.mkdir(parents=True, exist_ok=True)
@@ -164,13 +186,14 @@ def main():
     p.add_argument("--out", type=Path, default=REPO / "runs" / "paper_data")
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--device", default="cuda", choices=("cpu", "cuda"))
-    p.add_argument("--only", choices=("traces", "ablation", "landing", "landing_full_population"))
+    p.add_argument("--only", choices=("traces", "ablation", "landing", "landing_full_population",
+                                      "repeats"))
     p.add_argument("--dry", action="store_true", help="list the jobs without running them")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     opponents, config = setup(a.out)
-    J = [j for j in jobs(a.out, opponents, config, a.device)
-         if a.only is None or j[1].name == a.only]
+    J = jobs(a.out, opponents, config, a.device) + repeat_jobs(a.out, config, a.device)
+    J = [j for j in J if a.only in (None, j[1].relative_to(a.out).parts[0])]
     print(len(J), "jobs", flush=True)
     if a.dry:
         for name, folder, _, command, env in J:
