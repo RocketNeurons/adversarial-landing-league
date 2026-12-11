@@ -15,6 +15,7 @@ Every job is cached: relaunching a campaign with the same name resumes it.
 """
 from __future__ import annotations
 
+import argparse
 import fcntl
 import hashlib
 import json
@@ -133,3 +134,39 @@ def run_campaign(campaign_type, cli) -> None:
             campaign.stop_all()
             campaign.save(status="needs_attention", error=f"{type(exc).__name__}: {exc}"[:4000])
             raise
+
+
+def released_foundation() -> str:
+    """Write the paper's frozen pi_0, pi_S and alpha_0 (results/foundation, with the policies
+    of `make checkpoints`) as a campaign, and return its name."""
+    name = "released-foundation"
+    for path in (REPO / "results" / "foundation").glob("stage-*.json"):
+        stage = json.loads(path.read_text())
+        # Absolute, because an opponent pool resolves relative paths from its own folder.
+        stage["checkpoint"] = str((REPO / stage["checkpoint"]).resolve())
+        atomic_json(CAMPAIGNS / name / "results" / path.name, stage)
+    return name
+
+
+def run_variant(campaign_type, cli, foundation, league) -> None:
+    """Run a campaign that starts from the released policies and changes the paper's settings.
+
+    `foundation` and `league` hold the changes to configs/foundation.json and
+    configs/league.json, with those of a smoke run under "smoke". The changed configs go into
+    the campaign folder: the same command resumes the campaign, other settings are refused.
+    """
+    frozen = released_foundation()
+    league = dict(league, foundation_campaign=frozen,
+                  smoke=dict(league.get("smoke", {}), foundation_campaign=frozen))
+    folder = CAMPAIGNS / cli.name / "settings"
+    folder.mkdir(parents=True, exist_ok=True)
+    for file, changes in (("foundation.json", foundation), ("league.json", league)):
+        config = json.loads((REPO / "configs" / file).read_text())
+        config.update(changes, smoke=dict(config["smoke"], **changes.get("smoke", {})))
+        path, text = folder / file, json.dumps(config, indent=1) + "\n"
+        if path.exists() and path.read_text() != text:
+            raise SystemExit(f"{path} holds other settings. Use another campaign name.")
+        path.write_text(text)
+    run_campaign(campaign_type, argparse.Namespace(
+        name=cli.name, config=folder / "league.json", foundation_config=folder / "foundation.json",
+        device=cli.device, smoke=cli.smoke))

@@ -1,5 +1,5 @@
 """Foundation controller: parallel Protein sweep bookkeeping and resume, with a fake trainer
-(no training)."""
+(no training), and the GPU each job gets."""
 import argparse
 import json
 import math
@@ -64,3 +64,13 @@ def test_parallel_protein_sweep_completes_and_resumes(tmp_path):
     g = make(tmp_path)
     again = fake_trials(g)
     assert len(g.sweep("lander", ctx)) == 39 and not again
+
+
+def test_jobs_go_to_the_gpus_with_the_fewest(tmp_path, monkeypatch):
+    monkeypatch.delenv("LEAGUE_GPUS", raising=False)
+    assert make(tmp_path).take_gpu() is None
+    monkeypatch.setenv("LEAGUE_GPUS", "0, 2,5")
+    f = make(tmp_path)
+    assert sorted(f.take_gpu() for _ in range(6)) == ["0", "0", "2", "2", "5", "5"]
+    f.release_gpu("2")
+    assert f.take_gpu() == "2"
