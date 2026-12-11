@@ -1,0 +1,103 @@
+[
+ {
+  "source": "structured random",
+  "lander": "pi_S",
+  "severity": 0.25,
+  "episodes": 128,
+  "success": 1.0,
+  "episodes_with_outages": 83,
+  "first_outage_s": 16.1,
+  "last_outage_s": 34.1,
+  "authority_left_nm": 2032,
+  "force": 0.201,
+  "force_up": -0.002,
+  "torque": 0.203,
+  "misalignment": 0.314,
+  "thrust_loss": 0.232,
+  "lost": null
+ },
+ {
+  "source": "alpha_0",
+  "lander": "pi_S",
+  "severity": 0.25,
+  "episodes": 256,
+  "success": 0.0546875,
+  "episodes_with_outages": 256,
+  "first_outage_s": 0.1,
+  "last_outage_s": 0.1,
+  "authority_left_nm": 1016,
+  "force": 0.955,
+  "force_up": 0.576,
+  "torque": 0.956,
+  "misalignment": 0.985,
+  "thrust_loss": 0.694,
+  "lost": {
+   "episodes": 242,
+   "contact_speed": 3.26,
+   "contact_tilt": 22.47
+  }
+ },
+ {
+  "source": "round 1, past champions",
+  "lander": "pi_L^(8)",
+  "severity": 0.25,
+  "episodes": 256,
+  "success": 0.95703125,
+  "episodes_with_outages": 256,
+  "first_outage_s": 0.1,
+  "last_outage_s": 0.1,
+  "authority_left_nm": 2032,
+  "force": 0.962,
+  "force_up": -0.559,
+  "torque": 0.96,
+  "misalignment": 0.984,
+  "thrust_loss": 0.017,
+  "lost": {
+   "episodes": 11,
+   "contact_speed": 1.59,
+   "contact_tilt": 3.07
+  }
+ },
+ {
+  "source": "first audit, fresh 0",
+  "lander": "pi_L^(8)",
+  "severity": 0.5,
+  "episodes": 256,
+  "success": 0.5,
+  "episodes_with_outages": 256,
+  "first_outage_s": 0.1,
+  "last_outage_s": 0.1,
+  "authority_left_nm": 2032,
+  "force": 0.933,
+  "force_up": 0.574,
+  "torque": 0.96,
+  "misalignment": 0.973,
+  "thrust_loss": 0.905,
+  "lost": {
+   "episodes": 128,
+   "contact_speed": 1.6,
+   "contact_tilt": 8.96
+  }
+ },
+ {
+  "source": "first audit, fresh 1",
+  "lander": "pi_L^(8)",
+  "severity": 0.5,
+  "episodes": 256,
+  "success": 0.9765625,
+  "episodes_with_outages": 256,
+  "first_outage_s": 0.1,
+  "last_outage_s": 2.1,
+  "authority_left_nm": 2032,
+  "force": 0.944,
+  "force_up": -0.092,
+  "torque": 0.952,
+  "misalignment": 0.964,
+  "thrust_loss": 0.906,
+  "lost": {
+   "episodes": 6,
+   "contact_speed": 1.64,
+   "contact_tilt": 7.09
+  }
+ }
+]

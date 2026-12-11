@@ -1,6 +1,6 @@
 {
   "revision": "league-v34-steady-ext",
-  "_comment": "league-v33-clean recipe (gate, PFSP, attackers, defender optimiser, audit) on the v3.4 steady-flight foundation; every round runs fresh (no replay). Extension (2026-11-06, user request): re-decides league-v34-steady rounds 0-7 from its stored panels with the same gate and runs rounds 8-9 with the same recipe and seeds, to see whether the league levels off.",
+  "_comment": "league-v33-clean recipe (gate, PFSP, attackers, defender optimiser, audit) on the v3.4 steady-flight foundation; every round runs fresh (no replay). Extension (2026-11-06): re-decides league-v34-steady rounds 0-7 from its stored panels with the same gate and runs rounds 8-9 with the same recipe and seeds, to see whether the league levels off.",
   "foundation_campaign": "foundation",
   "rounds": 10,
   "replay_rounds": 8,

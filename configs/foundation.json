@@ -150,7 +150,7 @@
     },
     "slots": 1,
     "selected_trial": 214,
-    "selection_reason": "User choice after review: trial 214 (touchdown 1.00 m/s, 1.35 m, 451 kg; score 0.9883) over the top scorer 177 (2.19 m/s): precision and soft touchdown over fuel."
+    "selection_reason": "Trial 214 (touchdown 1.00 m/s, 1.35 m, 451 kg; score 0.9883) over the top scorer 177 (2.19 m/s): precision and soft touchdown over fuel."
   },
   "robust": {
     "_comment": "Fine-tune the frozen lander on 75% structured / 25% legacy stochastic disturbances over severity [0, 0.5]. Score = mean structured-stochastic success over the grid, minus 10x any nominal-success shortfall below (stage-1 success - 1 pp), minus 0.05 per m of nominal success-only miss beyond stage-1 + 1 m, minus 0.1 per m/s of nominal touchdown speed beyond stage-1 + 0.5 m/s.",

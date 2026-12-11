@@ -11,8 +11,8 @@ PUFFER     ?= .deps/pufferlib
 PUFFER_NOM ?= .deps/pufferlib-nominal
 export PYTHONPATH := $(CURDIR):$(abspath $(PUFFER))
 
-.PHONY: help setup build build-cpu build-nominal smoke checkpoints eval foundation league \
-        league-extension paper-data figures render clean
+.PHONY: help setup build build-cpu build-nominal smoke checkpoints checkpoints-repeats eval \
+        foundation league league-extension paper-data figures render clean
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | column -t -s $$'\t'
@@ -35,6 +35,9 @@ smoke: build-cpu  ## the test suite on CPU (under a minute)
 
 checkpoints:  ## download the released policies into checkpoints/ and verify them
 	scripts/download_checkpoints.sh
+
+checkpoints-repeats:  ## the same, and the policies of the repeated leagues
+	scripts/download_checkpoints.sh repeats
 
 eval:  ## one quick evaluation: pi_L against alpha_0 at s_8 (paper protocol, 256 episodes)
 	$(PY) scripts/evaluate.py --lander checkpoints/pi_L_10.pt --opponent checkpoints/alpha_0.pt \

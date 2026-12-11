@@ -19,29 +19,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.transforms import offset_copy
 
-import lander3d as L
+from lander3d import TAU, authority
 from style import ATTACK_DARK, COL, FAIL, FS, GRID, INK, MUTED, save, setup, slev
 
 setup()
-# Torque of each unit (N·m).
-TAU = np.array([np.cross(pos, 440.0 * d) for _, pos, d in L.units])
-
-
-def authority(off=()):
-    """Largest torque the units not in off produce about their weakest
-    direction: the smallest support of their torques over the normals of every
-    pair of them, exact, as pl_rcs_authority computes it in the simulator."""
-    g = TAU[[i for i in range(16) if i not in off]]
-    best = np.inf
-    for i, j in itertools.combinations(range(len(g)), 2):
-        n = np.cross(g[i], g[j])
-        norm = np.linalg.norm(n)
-        if norm <= 1e-6 * np.linalg.norm(g[i]) * np.linalg.norm(g[j]):
-            continue                                            # parallel pair
-        d = g @ n / norm
-        best = min(best, d[d > 0].sum(), -d[d < 0].sum())
-    # Fewer than two independent torques: no authority.
-    return 0.0 if np.isinf(best) else best
 
 
 def per_axis_ok(off):

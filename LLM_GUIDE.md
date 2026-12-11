@@ -12,13 +12,17 @@ torque (3), main-engine thrust loss (1), thrust misalignment (2) and one outage 
 thruster (16). One severity s in [0, 1] scales every bound. The paper uses the levels s_j = j/16
 for j = 0..8, so s_8 = 0.5.
 
-The pipeline has two campaigns.
+The pipeline has two campaigns, and a third group of runs follows them.
 
 - **Foundation**: pi_0 (nominal lander, imported from a PufferLib-native sweep), then pi_S (pi_0
   fine-tuned under random disturbances), then alpha_0 (the first adversary, trained against pi_S).
 - **League**: ten rounds. Each trains 8 adversaries against the champion, then fine-tunes a
   challenger against the whole population with PFSP weights. A gate promotes the challenger. A
   final audit trains fresh adversaries and scores everything on held-out seeds.
+- **After the league**: the league with four other training seeds (three finished, seed 3271828
+  stopped in its seventh round), one more round with long budgets, pi_S trained as long without
+  adversaries, fresh adversaries of three budgets, and adversaries flown against the landers of
+  other leagues. docs/GUIDE.md, section 6.4.
 
 ## Layout and data flow
 
@@ -38,7 +42,11 @@ league/jobs.py       campaign folder helpers, JobFailure, atomic writes
 league/foundation.py Foundation: stages, sweeps, scoring, freezing, evaluate(), make_config()
 league/league.py     League: rounds (attack, rank, defend, gate), stopping rules, audit, replay
 scripts/evaluate.py  one evaluation with the paper's protocol (the quickest way in)
+scripts/repeat_league.py, longer_training.py, league_swap.py
+                     the runs after the league: run_variant() in league/jobs.py changes settings of configs/
 tools/paper_data.py  the 98 evaluation jobs behind the figures; tools/probes/ record per-episode data
+tools/attack_table.py   Table 8, from the flights recorded by paper_data.py
+tools/league_data.py the data of those runs in results/, from the unpacked run records
 figures/scripts/     one script per figure, reading results/ only
 ```
 
@@ -76,7 +84,8 @@ a subprocess.
   means success.
 - **Names in code vs paper.** stage `lander` = pi_0, `robust` = pi_S, `adversary` = alpha_0;
   attacker = adversary; archive = adversary population; current = champion; defender = challenger;
-  history = promoted landers. Adversary files `r00`..`r09` are rounds 1..10. Checkpoints written
+  history = promoted landers. Adversary files `r00`..`r09` are rounds 1..10. In `longer_training/`
+  the number before B is the training budget in 1e9 steps. Checkpoints written
   under the old environment name `planetary_landing_6dof_adversarial_v31` still load
   (`EARLIER_NAMES` in league/checkpoints.py).
 
@@ -92,8 +101,9 @@ a subprocess.
 ## Commands
 
 ```bash
-make smoke              # setup + CPU build + tests (34 tests, under a minute after the build)
+make smoke              # setup + CPU build + tests (37 tests, under a minute after the build)
 make checkpoints        # released policies into checkpoints/
+make checkpoints-repeats   # also those of the repeated leagues into checkpoints/repeats/
 make eval               # pi_L vs alpha_0 at s_8, 256 episodes: success 1.0, miss 3.8256 m
 python scripts/evaluate.py --lander checkpoints/pi_S.pt --opponent random --severity 0.5 \
     --episodes 1024 --output out.json      # lane_metrics equal results/landing/PS_random0.5.eval.json
@@ -101,7 +111,8 @@ make figures            # every figure from results/ (matplotlib 3.8.4)
 make foundation         # GPU: stages 2 and 3 (configs/foundation.json)
 make league             # GPU: rounds 1-8 and the audit (configs/league.json)
 make league-extension   # GPU: rounds 9-10, replaying 1-8 from the league's panels
-make paper-data         # GPU: tools/paper_data.py, the data behind Figs. 2, 3, 8, 9, 11
+make paper-data         # GPU: tools/paper_data.py, the data behind Figs. 2, 3, 8, 9, 12
+LEAGUE_GPUS=0,1 python scripts/repeat_league.py --seed 1271828   # jobs spread over two GPUs
 ```
 
 `python -m league.train --help` lists every option of a job. An evaluation job needs `--eval-only`,

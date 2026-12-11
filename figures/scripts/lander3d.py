@@ -1,5 +1,7 @@
-"""Lander geometry, with the 16 RCS units in simulator order, and the
-orthographic drawing of Fig. 3."""
+"""Lander geometry, with the 16 RCS units in simulator order and the torque
+authority they leave after outages, and the orthographic drawing of Fig. 3."""
+import itertools
+
 import numpy as np
 from matplotlib.patches import Ellipse, FancyArrowPatch, Polygon
 
@@ -18,6 +20,26 @@ for c in "ABCD":
         units.append((f"{c}{'+' if s > 0 else '-'}{'xy'[k]}", pos, d))
     for s in (1, -1):
         units.append((f"{c}{'+' if s > 0 else '-'}z", pos, np.array([0, 0, s], float)))
+# Torque of each unit (N·m).
+TAU = np.array([np.cross(pos, 440.0 * d) for _, pos, d in units])
+
+
+def authority(off=()):
+    """Largest torque the units not in off produce about their weakest
+    direction: the smallest support of their torques over the normals of every
+    pair of them, exact, as pl_rcs_authority computes it in the simulator."""
+    g = TAU[[i for i in range(16) if i not in off]]
+    best = np.inf
+    for i, j in itertools.combinations(range(len(g)), 2):
+        n = np.cross(g[i], g[j])
+        norm = np.linalg.norm(n)
+        if norm <= 1e-6 * np.linalg.norm(g[i]) * np.linalg.norm(g[j]):
+            continue                                            # parallel pair
+        d = g @ n / norm
+        best = min(best, d[d > 0].sum(), -d[d < 0].sum())
+    # Fewer than two independent torques: no authority.
+    return 0.0 if np.isinf(best) else best
+
 
 az, el = np.radians(-28), np.radians(20)
 Rz = np.array([[np.cos(az), -np.sin(az), 0], [np.sin(az), np.cos(az), 0], [0, 0, 1]])

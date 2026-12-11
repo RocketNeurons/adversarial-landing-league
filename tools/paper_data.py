@@ -7,7 +7,7 @@ Every job is one evaluation (league.train --eval-only) on the first held-out coh
                              per condition
     landing_full_population  the same against all 85 adversaries (Fig. 8a)
     traces                   probe_trace: full state of every lane until its first episode
-                             ends (Figs. 2, 3, 9)
+                             ends (Figs. 2, 3, 9 and Table 8)
     ablation                 probe_ablation: pi_S against alpha_0 with channel groups
                              switched off (Fig. 12)
     repeats                  probe_landing for the repeated leagues (band of Fig. 8a): pi_S

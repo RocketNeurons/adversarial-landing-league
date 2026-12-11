@@ -68,8 +68,10 @@ foundation (league/foundation.py)                 league (league/league.py), eve
 **The result.** pi_S lands 99.99% of random-disturbance episodes but only 40%
 against alpha_0. After ten league rounds, pi_L keeps 100% nominal success, lands
 closer to the pad than pi_S and, averaged over the severity levels, lands at
-least 91.9% of the episodes against each adversary of the population and 99.8%
-against fresh adversaries trained against it.
+least 91.9% of the episodes against each of the 85 adversaries of its league and
+audits. Adversaries trained for longer than those of the league still find
+weaknesses, and the worst of four brings it down to 82.2%. The league repeated
+with other seeds gives the same course (Sec. 6.4).
 
 **Where the numbers come from.** Evaluations use fixed seeds ("cohorts"): two
 development cohorts for every decision during training, three held-out cohorts
@@ -107,20 +109,27 @@ configs/
 scripts/
   setup_pufferlib.sh    fetch + patch + link (called by `make setup`)
   evaluate.py           evaluate one lander against one condition, paper protocol
+  repeat_league.py      the league again with another training seed (GPU, Sec. 6.4)
+  longer_training.py    one more round, training without adversaries, fresh adversaries (GPU, Sec. 6.4)
+  league_swap.py        adversaries against the landers of other leagues (GPU, Sec. 6.4)
   download_checkpoints.sh   the released policies (`make checkpoints`)
   fetch_asset.sh        download one release file and check its sha256
 tools/
   paper_data.py         recompute the evaluation data behind the figures (98 jobs, GPU)
   probes/               evaluation hooks that record per-episode records, full traces, channel ablations
+  attack_table.py       Table 8: how five disturbance sources attack, from the recorded flights
   long_adversaries.py   Fig. 10: two adversaries trained 1e9 more steps against pi_L^(6) (GPU)
+  league_data.py        the data of the repeated leagues and the longer training, from the run records
 figures/                the paper's figures (PDF, PNG) and the scripts that draw them from results/
 render/                 the video renderer (raylib) and its trace tools
 tests/                  unit tests and physics-rule tests (`make smoke`)
-results/                the small files behind every number in the paper:
+results/                the small files behind the figures and the tables of results:
   foundation/           frozen stage results (pi_0, pi_S, alpha_0)
-  league/               audits after rounds 8 and 10, league progress
+  league/               audits after rounds 8 and 10, league progress, four fresh adversaries per audit
+  leagues/              the five leagues, and their adversaries against the landers of the others
+  longer_training/      landers and adversaries trained for longer
   landing/, landing_full_population/, traces/, ablation/, long_adversaries/   figure data
-checkpoints/            released policies (not in git; `make checkpoints`)
+checkpoints/            released policies (not in git; `make checkpoints`, `make checkpoints-repeats`)
 campaigns/              campaign folders (not in git); the paper's are in the release (records.tar.gz)
 .deps/                  the PufferLib checkouts (not in git; `make setup`)
 ```
@@ -142,6 +151,7 @@ campaigns/              campaign folders (not in git); the paper's are in the re
 | the adversary's reward | `league/runner.py` `collect()` (the `role_reward` lines) + `[adversarial]` | new campaign |
 | who plays whom, mixtures | `league/opponents.py`, pool manifests written by `Foundation.pool()` | |
 | league recipe (strategies, PFSP, gate, budgets) | `configs/league.json`; code in `league/league.py` | new campaign |
+| a setting of the paper's league, starting from the released policies | a script like `scripts/repeat_league.py`: `run_variant()` takes the changes | |
 | evaluation protocol | `league/evaluation.py`, `Foundation.evaluate()` | |
 
 ---
@@ -407,6 +417,37 @@ standard errors, and its nominal success, random success, miss distance,
 touchdown speed and propellant stay within tolerances of pi_S. Every decision is
 written to `events.jsonl` with its reasons.
 
+### 6.4 After the league (`scripts/`)
+
+Three scripts start from the released policies and answer what one league cannot.
+They need `make checkpoints` and a GPU, and run as campaigns: the same cache, the
+same resume, and their settings in `campaigns/<name>/settings/`.
+
+```bash
+python scripts/repeat_league.py --seed 1271828        # ten rounds and the audit with another training seed
+python scripts/longer_training.py round               # an eleventh round with long budgets on both sides
+python scripts/longer_training.py random              # pi_S trained as long as pi_L, without adversaries
+python scripts/longer_training.py attack --lander checkpoints/pi_L_10.pt --name attack-pi_L \
+    --budgets 5e8:4 1e9:2:2                           # fresh adversaries: steps, how many, seeds skipped
+python scripts/league_swap.py                         # do attacks carry over? needs make checkpoints-repeats
+```
+
+`attack` uses the seeds of the audit in order, so `1e9:2:2` adds a third and a fourth fresh
+adversary to the two of an audit, as in the last column of Table 7. For the final lander of a
+repeated league, pass its training seed with `--seed`.
+
+In Fig. 11b, the lander with 4.8 billion steps is the one `round` trains, and the lander with
+3.4 billion is its checkpoint at step 1,006,632,960. The adversaries of 2e9 steps against pi_L are
+the two that `round` trains from scratch.
+
+| Run | Time on L40S GPUs |
+|---|---|
+| a repeated league | about 32 h, the four together on seven or eight GPUs |
+| one more round | 11 h on two GPUs, 7.5 h of them for the lander |
+| pi_S without adversaries | 2 h on one GPU |
+| an adversary of 1e9 steps, of 2e9 steps | 0.5 to 1.1 h, 1.1 to 1.7 h |
+| the adversaries against the landers of other leagues | 1.5 h, 28 evaluations at once |
+
 ---
 
 ## 7. Recipes
@@ -508,9 +549,14 @@ make figures   # every figure from results/ (figures/README.md)
 
 ## 8. Running campaigns on a GPU
 
-The campaigns of the paper ran on one NVIDIA L40S. A league round takes five to
+The paper's league ran on one NVIDIA L40S. A league round takes five to
 six hours: two for the eight adversaries (four at a time), under half an hour
 for the defender, the rest for evaluations.
+
+With several GPUs, `LEAGUE_GPUS=0,1,2` gives every job to one of those that run
+the fewest, and `slots` in the foundation config (`--slots` in the scripts of
+Sec. 6.4) says how many jobs run at once. Jobs on the same GPU slow each other
+down: with four leagues on seven or eight GPUs, the defender took up to 1.8 hours.
 
 1. `make setup && make build` and, for stage 1, `make build-nominal`.
 2. Start each campaign in a terminal multiplexer (tmux, screen) and relaunch the
@@ -564,8 +610,8 @@ The code is older than the paper's vocabulary; this table translates.
 
 ### Where the old scripts went
 
-The run records of the release (`records.tar.gz`) come from the PufferLib fork in which the campaigns ran,
-and their logs name the fork's scripts. This repository holds the same code, restructured:
+The run records of the paper's league (`records.tar.gz` of the release) come from the PufferLib fork in which
+it ran, and their logs name the fork's scripts. This repository holds the same code, restructured:
 
 | fork (tag `league-v34-steady`) | here |
 |---|---|
@@ -584,4 +630,15 @@ and their logs name the fork's scripts. This repository holds the same code, res
 
 The restructuring was checked bit for bit: the same evaluations give identical results, per lane, before and
 after; the test suite of the fork passes on the new code.
+
+The repeated leagues and the longer training ran from this repository. Their scripts were then rewritten on top
+of `run_variant()`. Short runs of the old and the new ones give the same weights, bit for bit. The records keep
+the scripts as they ran:
+
+| in the records | here |
+|---|---|
+| `replicate.py`, which wrote `league-seed*/replicate/` | `scripts/repeat_league.py` |
+| `special_round.py` (in `special-paper/`) | `scripts/longer_training.py round` |
+| `fresh_check.py` (in `check-*/`) | `scripts/longer_training.py attack`, `random` |
+| `league_swap.py` (in `league-swap/`) | `scripts/league_swap.py` |
 

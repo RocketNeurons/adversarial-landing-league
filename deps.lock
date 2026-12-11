@@ -11,7 +11,8 @@ PUFFERLIB_COMMIT=d21a161a40094ec7ba7578e9cf8779b73f6c218c
 # The release of this repository holds the policies, the run records and a copy of PufferLib
 # at the commit above with raylib 5.5, which `make setup` uses when GitHub cannot be reached.
 RELEASE_REPO=RocketNeurons/adversarial-landing-league
-RELEASE_TAG=v1.0
-# sha256 of the two release files the scripts download (scripts/fetch_asset.sh checks them).
+RELEASE_TAG=v1.1
+# sha256 of the release files the scripts download (scripts/fetch_asset.sh checks them).
 PUFFERLIB_SNAPSHOT_SHA256=8bce4a5956c8528cbb34a3f26508a007dbe1487021291fa7c812f45e7dec049b
-CHECKPOINTS_SHA256=a71209ef8bd635d27faa09dc9da1d25dd811b92c8777cfed80a1ed2203c1d543
+CHECKPOINTS_SHA256=e8d717a02e4eafceeff116f71a6686856f97fd354cb81b64428f3e972339de4d
+CHECKPOINTS_REPEATS_SHA256=0d9bc0a68567272a7b9f8ecb0031270de651b81038d6e667a37d2e10be4d9430
