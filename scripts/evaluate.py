@@ -52,49 +52,61 @@ def write_config(path: Path, seed: int) -> None:
         p.write(f)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+def add_arguments(parser) -> None:
+    """The arguments that say who flies against what."""
     parser.add_argument("--lander", required=True,
                         help="lander checkpoint (.pt, or the native pi_0.bin)")
     parser.add_argument("--opponent", default="none", help="adversary .pt, 'random' or 'none'")
     parser.add_argument("--severity", type=float, default=0.0)
     parser.add_argument("--seed", type=int, default=92011)
-    parser.add_argument("--episodes", type=int, default=2048)
     parser.add_argument("--lanes", type=int, default=128,
                         help="parallel environments (the paper uses 128)")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--device", default="auto", choices=("auto", "cpu", "cuda"))
+
+
+def job(a, tmp: Path, episodes: int, output: Path):
+    """Arguments of league.train for this evaluation and its environment variables."""
+    config = tmp / "eval.ini"
+    write_config(config, a.seed)
+    arguments = ["--config", str(config),
+                 "--train-role", "lander", "--lander-checkpoint", str(Path(a.lander).resolve()),
+                 "--eval-only", "--eval-sampling", "lane-quota",
+                 "--eval-episodes", str(episodes),
+                 "--total-agents", str(min(a.lanes, episodes)),
+                 "--num-threads", str(a.threads), "--severity-bins", "1",
+                 "--severity-min", str(a.severity), "--severity-max", str(a.severity),
+                 "--device", a.device, "--stochastic-lander-eval", "--eval-output", str(output)]
+    if a.opponent == "none":
+        arguments += ["--zero-adversary"]
+    elif a.opponent == "random":
+        pool = tmp / "random.json"
+        pool.write_text(json.dumps({
+            "nominal_weight": 0.0, "stochastic_weight": 1.0, "learned_weight": 0.0,
+            "stochastic_rho": .985, "stochastic_sigma": .65,
+            "stochastic_families": {"structured": 1.0}, "checkpoints": []}))
+        arguments += ["--opponent-pool", str(pool)]
+    else:
+        arguments += ["--adversary-checkpoint", str(Path(a.opponent).resolve())]
+    env = dict(os.environ, PYTHONPATH=f"{REPO}{os.pathsep}{PUFFERLIB}",
+               OMP_NUM_THREADS=str(a.threads))
+    return arguments, env
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_arguments(parser)
+    parser.add_argument("--episodes", type=int, default=2048)
     parser.add_argument("--output", type=Path, help="write the full evaluation JSON here")
     a = parser.parse_args()
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        config = tmp / "eval.ini"
-        write_config(config, a.seed)
         output = (a.output or tmp / "eval.json").resolve()
-        command = [sys.executable, "-m", "league.train", "--config", str(config),
-                   "--train-role", "lander", "--lander-checkpoint", str(Path(a.lander).resolve()),
-                   "--eval-only", "--eval-sampling", "lane-quota",
-                   "--eval-episodes", str(a.episodes),
-                   "--total-agents", str(min(a.lanes, a.episodes)),
-                   "--num-threads", str(a.threads), "--severity-bins", "1",
-                   "--severity-min", str(a.severity), "--severity-max", str(a.severity),
-                   "--device", a.device, "--stochastic-lander-eval", "--eval-output", str(output)]
-        if a.opponent == "none":
-            command += ["--zero-adversary"]
-        elif a.opponent == "random":
-            pool = tmp / "random.json"
-            pool.write_text(json.dumps({
-                "nominal_weight": 0.0, "stochastic_weight": 1.0, "learned_weight": 0.0,
-                "stochastic_rho": .985, "stochastic_sigma": .65,
-                "stochastic_families": {"structured": 1.0}, "checkpoints": []}))
-            command += ["--opponent-pool", str(pool)]
-        else:
-            command += ["--adversary-checkpoint", str(Path(a.opponent).resolve())]
-        env = dict(os.environ, PYTHONPATH=f"{REPO}{os.pathsep}{PUFFERLIB}",
-                   OMP_NUM_THREADS=str(a.threads))
-        run = subprocess.run(command, cwd=REPO, env=env, capture_output=True, text=True)
+        arguments, env = job(a, tmp, a.episodes, output)
+        run = subprocess.run([sys.executable, "-m", "league.train", *arguments], cwd=REPO, env=env,
+                             capture_output=True, text=True)
         if run.returncode:
             sys.exit(run.stdout[-3000:] + run.stderr[-3000:])
         result = json.loads(output.read_text())

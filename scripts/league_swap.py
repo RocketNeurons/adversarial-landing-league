@@ -10,7 +10,7 @@ finished leagues. An adversary breaks a lander when it brings its success at s_8
 A weakness that independent landers share shows as an adversary that also breaks the landers of
 other leagues.
 
-Needs the policies of `make checkpoints` and those of the repeated leagues (README.md, "Release").
+Needs the policies of `make checkpoints` and those of the repeated leagues (`make checkpoints-repeats`).
 Scores are success at s_8 on the development cohorts, 1024 episodes each. Writes
 campaigns/league-swap/carry_over.json, stored for the paper in results/leagues/carry_over.json.
 A stopped run resumes with the same command.

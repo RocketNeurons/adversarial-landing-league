@@ -1,4 +1,4 @@
-"""Fig. 5 of the paper: the training pipeline.
+"""Fig. 4 of the paper: the training pipeline.
 
 Every step is one card, landers on top and disturbances below. Its tinted half
 is the side that trains, with the settings tagged at its top right, while the
@@ -20,7 +20,7 @@ attack lowers them and each defense lifts them, until they plateau.
 
 Reads nothing under results/: the run counts of the sweeps are those of
 Table 6, the shares of the curriculum those of Sec. III.E, and the success
-curves sketch the measured ones of Fig. 7.
+curves sketch the measured ones of Fig. 6.
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -319,7 +319,7 @@ say(WX[0] + 0.12, Y_TITLE, "Warm-up: four hyperparameter sweeps", INK, FM,
     ha="left", fontweight="bold")
 say(LX[0] + 0.12, Y_TITLE, "League: one round", LEAGUE, FM,
     ha="left", fontweight="bold")
-for y, s in ((YG + 0.02, "Lander"), (YD, "Disturbance")):
+for y, s in ((YG + 0.02, "Landing policy"), (YD, "Disturbance")):
     say(WX[0] + 0.11, y, s, MUTED, FS, rotation=90, fontweight="bold")
 
 for x, c, t in zip(XW, (NOMINAL, ROBUST, ADV, LEAGUE),
@@ -490,7 +490,7 @@ say(*sk(3.5, 17), "round", MUTED, FS)
 # Key, glyphs and labels spread with equal gaps across the strip.
 box(M, W - M, *KY, INK, fc="white", lw=0.6, r=0.05, ec=tint(INK, 0.3))
 YK = sum(KY) / 2
-items = [(lambda x: lander(x, YK - 0.065, LEAGUE, w=0.2), "lander policy"),
+items = [(lambda x: lander(x, YK - 0.065, LEAGUE, w=0.2), "landing policy"),
          (lambda x: token(x, YK, r=0.045), "adversary policy"),
          (lambda x: box(x - 0.07, x + 0.07, YK - 0.055, YK + 0.055, INK,
                         fc=tint(INK, 0.1), lw=0.6, r=0.02, z=5, ec=tint(INK, 0.45)),

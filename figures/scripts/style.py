@@ -66,13 +66,13 @@ def setup():
     })
 
 
-def save(fig, name, **kw):
+def save(fig, name):
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"{name}.{ext}", facecolor=BG, dpi=300, **kw)
+        fig.savefig(FIG / f"{name}.{ext}", facecolor=BG, dpi=300)
 
 
-def letter(ax, s, x, y, va="top"):
-    ax.text(x, y, s, transform=ax.transAxes, fontsize=9, fontweight="bold", va=va, ha="left",
+def letter(ax, s, x, y):
+    ax.text(x, y, s, transform=ax.transAxes, fontsize=9, fontweight="bold", va="top", ha="left",
             color=INK)
 
 
@@ -155,10 +155,10 @@ class Symbol(TextArea):
         return Bbox.from_bounds(bb.x0, bb.y0, renderer.points_to_pixels(w), bb.height)
 
 
-def rich(pieces):
+def rich(pieces, color=INK):
     """Label of '$...$' symbols at FM and words at FS, the words carrying
     their own spaces."""
     return HPacker(
-        children=[Symbol(p, textprops=dict(fontsize=FM, color=INK)) if p.startswith("$")
-                  else TextArea(p, textprops=dict(fontsize=FS, color=INK)) for p in pieces],
+        children=[Symbol(p, textprops=dict(fontsize=FM, color=color)) if p.startswith("$")
+                  else TextArea(p, textprops=dict(fontsize=FS, color=color)) for p in pieces],
         align="baseline", pad=0, sep=0)

@@ -1,0 +1,173 @@
+{
+ "note": "Each landing policy flown with 1 and with 10 Runge-Kutta sub-steps per 0.1 s control step, the commands held over the step: patches/integration_substeps.patch, then PL_SUBSTEPS=10 python scripts/evaluate.py --seed 92011 --episodes 2048. File names as in checkpoints/.",
+ "rows": [
+  {
+   "lander": "pi_L_10.pt",
+   "opponent": "none",
+   "severity": 0.0,
+   "substeps": 1,
+   "episodes": 2048,
+   "success_rate": 1.0,
+   "final_distance_m": 1.5021866131573915,
+   "first_contact_speed": 1.0536160520277917,
+   "first_contact_tilt": 1.0682486607693136,
+   "propellant_kg": 431.08932971954346
+  },
+  {
+   "lander": "pi_L_10.pt",
+   "opponent": "none",
+   "severity": 0.0,
+   "substeps": 10,
+   "episodes": 2048,
+   "success_rate": 1.0,
+   "final_distance_m": 1.4998722104355693,
+   "first_contact_speed": 1.0503707639873028,
+   "first_contact_tilt": 1.0720060956664383,
+   "propellant_kg": 430.968861579895
+  },
+  {
+   "lander": "pi_L_10.pt",
+   "opponent": "random",
+   "severity": 0.5,
+   "substeps": 1,
+   "episodes": 2048,
+   "success_rate": 0.9970703125,
+   "final_distance_m": 2.138774098828435,
+   "first_contact_speed": 1.0568473860621452,
+   "first_contact_tilt": 1.9091939944773912,
+   "propellant_kg": 436.7058334350586
+  },
+  {
+   "lander": "pi_L_10.pt",
+   "opponent": "random",
+   "severity": 0.5,
+   "substeps": 10,
+   "episodes": 2048,
+   "success_rate": 0.998046875,
+   "final_distance_m": 2.1566690504550934,
+   "first_contact_speed": 1.0553524009883404,
+   "first_contact_tilt": 1.8806669628247619,
+   "propellant_kg": 436.40828132629395
+  },
+  {
+   "lander": "pi_L_10.pt",
+   "opponent": "alpha_0.pt",
+   "severity": 0.5,
+   "substeps": 1,
+   "episodes": 2048,
+   "success_rate": 0.9990234375,
+   "final_distance_m": 3.839120574295521,
+   "first_contact_speed": 1.0384983913972974,
+   "first_contact_tilt": 2.8377985302358866,
+   "propellant_kg": 448.7536816596985
+  },
+  {
+   "lander": "pi_L_10.pt",
+   "opponent": "alpha_0.pt",
+   "severity": 0.5,
+   "substeps": 10,
+   "episodes": 2048,
+   "success_rate": 0.9990234375,
+   "final_distance_m": 3.8509182948619127,
+   "first_contact_speed": 1.0363867599517107,
+   "first_contact_tilt": 2.8368959557265043,
+   "propellant_kg": 448.7515115737915
+  },
+  {
+   "lander": "pi_L_08.pt",
+   "opponent": "adversaries/fresh-r08-0.pt",
+   "severity": 0.5,
+   "substeps": 1,
+   "episodes": 2048,
+   "success_rate": 0.4658203125,
+   "final_distance_m": 7.550153702497482,
+   "first_contact_speed": 1.492659724317491,
+   "first_contact_tilt": 7.82992235571146,
+   "propellant_kg": 418.09008407592773
+  },
+  {
+   "lander": "pi_L_08.pt",
+   "opponent": "adversaries/fresh-r08-0.pt",
+   "severity": 0.5,
+   "substeps": 10,
+   "episodes": 2048,
+   "success_rate": 0.474609375,
+   "final_distance_m": 7.504869990050793,
+   "first_contact_speed": 1.4888103678822517,
+   "first_contact_tilt": 7.840097434818745,
+   "propellant_kg": 418.1238555908203
+  },
+  {
+   "lander": "pi_S.pt",
+   "opponent": "alpha_0.pt",
+   "severity": 0.25,
+   "substeps": 1,
+   "episodes": 2048,
+   "success_rate": 0.06005859375,
+   "final_distance_m": 45.362261191010475,
+   "first_contact_speed": 7.999805334955454,
+   "first_contact_tilt": 37.58827292919159,
+   "propellant_kg": 387.26055097579956
+  },
+  {
+   "lander": "pi_S.pt",
+   "opponent": "alpha_0.pt",
+   "severity": 0.25,
+   "substeps": 10,
+   "episodes": 2048,
+   "success_rate": 0.06201171875,
+   "final_distance_m": 45.38620902597904,
+   "first_contact_speed": 7.987005891278386,
+   "first_contact_tilt": 37.94243323802948,
+   "propellant_kg": 387.12019443511963
+  },
+  {
+   "lander": "pi_S.pt",
+   "opponent": "random",
+   "severity": 0.5,
+   "substeps": 1,
+   "episodes": 2048,
+   "success_rate": 0.99951171875,
+   "final_distance_m": 2.9131947308778763,
+   "first_contact_speed": 1.021870271768421,
+   "first_contact_tilt": 3.5391790606081486,
+   "propellant_kg": 456.05687618255615
+  },
+  {
+   "lander": "pi_S.pt",
+   "opponent": "random",
+   "severity": 0.5,
+   "substeps": 10,
+   "episodes": 2048,
+   "success_rate": 0.99951171875,
+   "final_distance_m": 2.966544697061181,
+   "first_contact_speed": 1.018987723160535,
+   "first_contact_tilt": 3.5295792277902365,
+   "propellant_kg": 455.30001640319824
+  },
+  {
+   "lander": "pi_0.bin",
+   "opponent": "none",
+   "severity": 0.0,
+   "substeps": 1,
+   "episodes": 2048,
+   "success_rate": 0.99853515625,
+   "final_distance_m": 1.3503245045430958,
+   "first_contact_speed": 1.0282421833835542,
+   "first_contact_tilt": 4.469582701101899,
+   "propellant_kg": 451.19569158554077
+  },
+  {
+   "lander": "pi_0.bin",
+   "opponent": "none",
+   "severity": 0.0,
+   "substeps": 10,
+   "episodes": 2048,
+   "success_rate": 0.998046875,
+   "final_distance_m": 1.3479397832415998,
+   "first_contact_speed": 1.0292285280302167,
+   "first_contact_tilt": 4.468473935499787,
+   "propellant_kg": 450.93482971191406
+  }
+ ]
+}

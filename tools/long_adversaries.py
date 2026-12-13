@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Fig. 10: does an adversary find more weaknesses if it trains longer?
+"""Fig. 8b: does an adversary find more weaknesses if it trains longer?
 
 Continues the two adversaries that hurt pi_L^(6) most at s_8 (r04-attacker-scratch-s1 and
 r02-attacker-warm-s0) for 1e9 more steps against it, with the league's adversary settings,
 and scores the start and every 2.5e8 steps on the severity grid (the two development
-cohorts, 1024 episodes per level on 1024 lanes). Writes summary.json, the data of Fig. 10
+cohorts, 1024 episodes per level on 1024 lanes). Writes summary.json, the data of Fig. 8b
 (results/long_adversaries/summary.json), into --out. One GPU, about two hours.
 
     python tools/long_adversaries.py --out runs/long_adversaries

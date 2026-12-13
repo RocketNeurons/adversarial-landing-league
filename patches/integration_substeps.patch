@@ -1,0 +1,18 @@
+--- a/ocean/planetary_landing_6dof/planetary_landing_6dof.h
++++ b/ocean/planetary_landing_6dof/planetary_landing_6dof.h
+@@ -1839,8 +1839,13 @@
+         env->omega[0], env->omega[1], env->omega[2],
+         env->mass
+     };
+-    rk4_step_6dof(X, F_main_b, F_rcs_b, tau_b, mass_flow, a_pert,
+-                  env->dt, env->g_moon, env->Ixx, env->Iyy, env->Izz, env);
++    {
++        static int nsub = 0;
++        if (nsub == 0) { const char* e = getenv("PL_SUBSTEPS"); nsub = e ? atoi(e) : 1; if (nsub < 1) nsub = 1; }
++        for (int ks = 0; ks < nsub; ks++)
++            rk4_step_6dof(X, F_main_b, F_rcs_b, tau_b, mass_flow, a_pert,
++                          env->dt / nsub, env->g_moon, env->Ixx, env->Iyy, env->Izz, env);
++    }
+ 
+     // 8. Update state
+     env->r[0] = X[0]; env->r[1] = X[1]; env->r[2] = X[2];

@@ -1,77 +1,132 @@
-# Adversarial landing league
+# Robustify your neural landing policy
 
-Code, trained policies and data of the paper *Robustifying Neural Policies for Propulsive Planetary
+This repository is the code of the paper *Robustifying Neural Policies for Propulsive Planetary
 Landing through Population-Based Adversarial Reinforcement Learning*, by M. Leiva-Vélez,
-A. Scorsoglio, N. Gaston Rozado, H. Urrutxua, V. Rodríguez-Fernández and R. Furfaro (in preparation).
+A. Scorsoglio, N. Gaston Rozado, H. Urrutxua, V. Rodríguez-Fernández and R. Furfaro (in
+preparation).
 
-A six-degree-of-freedom lunar lander learns to land with deep reinforcement learning while a
-growing population of learned adversaries learns to make it fail, within a physically bounded
-envelope of external loads, engine faults and thruster outages.
+A neural policy lands a six-degree-of-freedom lunar lander. A growing population of learned
+adversaries pushes the vehicle, degrades its engine and switches off its thrusters, within physical
+bounds, to make it fail, and the policy trains against all of them, round after round. In the
+paper, a policy trained under random disturbances lands 99.99% of the randomly disturbed episodes
+but 39.7% of those in which a learned adversary chooses the disturbances within the same bounds.
+After ten rounds of this league, the policy lands at least 91.9% of the episodes against each of
+the 85 adversaries trained against it.
 
-<p align="center"><img src="docs/media/landing.gif" width="100%" alt="The league lander landing while an adversary pushes it and switches off thrusters"></p>
-<p align="center"><sub>The last seconds of a flight: the final league lander against the strongest
+<p align="center"><img src="docs/media/landing.gif" width="100%" alt="The lander touching down under the league landing policy while an adversary pushes it and switches off thrusters"></p>
+<p align="center"><sub>The last seconds of a flight: the final league policy against the strongest
 adversary of the first audit at the highest severity. Cyan arrow: the force the adversary applies.
 Lavender arrow and arc: its torque. The whole flight from 870 m in 4K:
 <a href="https://github.com/RocketNeurons/adversarial-landing-league/releases/download/v1.1/landing_piL_vs_fresh_adversary_s8_2160p.mp4">video</a> (278 MB).</sub></p>
 
-## Results
+## Run it yourself
 
-Held-out evaluation of the paper (Table 7): success averaged over the severity levels s_0 to s_8,
-three held-out cohorts, 2048 episodes per level. Miss: mean distance from the pad center of the
-nominal landings. Fresh adversaries: the worst of four trained outside the league, against pi_L^(8)
-for its row and against the final lander for the others.
+1. [System requirements](#1-system-requirements)
+2. [Install](#2-install)
+3. [Fly a landing policy against a disturbance function](#3-fly-a-landing-policy-against-a-disturbance-function)
+4. [Reproduce the paper](#4-reproduce-the-paper)
+5. [Train your own league](#5-train-your-own-league)
+6. [Evaluate your own league](#6-evaluate-your-own-league)
 
-| Lander | Nominal | Miss, m | Random | alpha_0 | Hardest of population | Fresh adversaries |
+### 1. System requirements
+
+| To | You need |
+|---|---|
+| fly and render the released policies, redraw the figures, try a league in miniature | Linux on x86-64 (WSL 2 works), any CPU, 8 GB of disk |
+| train a league | also an NVIDIA GPU with the CUDA 12 toolkit (`nvcc`). The paper used one L40S |
+
+System packages, on Ubuntu:
+
+```bash
+sudo apt install git make curl clang g++ python3-dev ffmpeg xvfb libgl1-mesa-dev libx11-dev
+```
+
+`ffmpeg`, `xvfb` and the two libraries are only for the videos.
+
+### 2. Install
+
+With [uv](https://docs.astral.sh/uv/), which downloads Python 3.12 if the system has another:
+
+```bash
+git clone https://github.com/RocketNeurons/adversarial-landing-league.git
+cd adversarial-landing-league
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
+make smoke          # fetches PufferLib, builds the simulator for the CPU, runs 37 tests
+make checkpoints    # the 144 policies of the paper (264 MB)
+```
+
+Without uv, `python3.12 -m venv .venv` and `pip install -r requirements.txt` do the same. Activate
+the environment in every new terminal. The lines `DLASCL ... illegal value` that `make smoke`
+prints after the test summary are harmless.
+
+### 3. Fly a landing policy against a disturbance function
+
+```bash
+# numbers: 256 landings in 128 parallel environments, in seconds on a CPU
+python scripts/evaluate.py --lander checkpoints/pi_L_10.pt --opponent checkpoints/alpha_0.pt \
+    --severity 0.5 --episodes 256 --lanes 128
+# a video of one of those flights
+python scripts/render_flight.py --lander checkpoints/pi_L_10.pt --opponent checkpoints/alpha_0.pt \
+    --severity 0.5 --output landing.mp4 --size 1280 720 --fps 30
+```
+
+**Landing policies** (`--lander`)
+
+| File in `checkpoints/` | Landing policy |
+|---|---|
+| `pi_0.bin` | nominal: trained without disturbances |
+| `pi_S.pt` | stochastic: the nominal policy trained on under random disturbances |
+| `pi_L_01.pt` to `pi_L_10.pt` | league: the champion after each round. `pi_L_10.pt` is the final policy of the paper |
+| `repeats/seed<seed>/pi_L_<round>.pt` | the champions of the repeated leagues (`make checkpoints-repeats`, 629 MB) |
+
+**Disturbance functions** (`--opponent`)
+
+| Value | Disturbance |
+|---|---|
+| `none` | no disturbance |
+| `random` | random laws: every episode draws its loads, engine faults and thruster outages |
+| `checkpoints/alpha_0.pt` | the first adversary, trained against the stochastic policy |
+| `checkpoints/adversaries/r<00-09>-attacker-<strategy>-s<0-1>.pt` | the 80 adversaries of the league. `r00` is round 1. Strategies: `scratch`, `warm`, `midrange`, `history` |
+| `checkpoints/adversaries/fresh-r08-<0-3>.pt`, `fresh-r10-<0-3>.pt` | fresh adversaries that attacked the league policy after rounds 8 and 10, with twice the training of a league adversary |
+
+**Options**
+
+| Option | Meaning |
+|---|---|
+| `--severity` | how much of the disturbance bounds the source may use, from 0 to 0.5. The paper's levels are s_j = j/16, so 0.25 is s_4 and 0.5 is s_8, the strongest |
+| `--lanes` | number of parallel environments |
+| `--episodes` | number of landings (`evaluate.py`). The paper uses 2048 per point |
+| `--seed` | the set of initial states: 72011 and 73020 for development, 92011, 93020 and 94038 held out |
+| `--output` | the video file, or for `evaluate.py` a JSON with the metrics of every environment |
+| `--size W H`, `--fps`, `--speed` | frame size, frames per second and playback speed of the video |
+| `--flight N`, `--no-hud` | which of the flights to render (a typical landing by default), and a video without the display |
+
+`pi_S.pt` against `alpha_0.pt` at severity 0.5 shows what an adversary does to a policy that
+random testing calls safe. [render/README.md](render/README.md) has the other options of the
+renderer.
+
+### 4. Reproduce the paper
+
+```bash
+make eval        # 10 s: the final league policy against alpha_0 at s_8, 256 episodes
+make figures     # 1 min: every figure of the paper from results/
+make paper-data  # 2 h on one GPU: the 92 evaluations behind the figures, from the released policies
+```
+
+Held-out evaluation (Table 8 of the paper): success averaged over the severity levels s_0 to s_8.
+The fresh adversaries are the worst of four, trained with twice the budget of a league adversary.
+
+| Landing policy | Nominal | Miss, m | Random | alpha_0 | Hardest of population | Fresh adversaries |
 |---|---|---|---|---|---|---|
 | pi_0, nominal | 99.8% | 1.33 | 35.0% | 11.4% | 11.1% | 11.2% |
 | pi_S, stochastic | 100% | 2.23 | 99.99% | 39.7% | 70.9% | 78.7% |
 | pi_L^(8), league after round 8 | 100% | 1.58 | 99.9% | 99.98% | 95.9% | 91.7% |
 | pi_L, league, final | 100% | 1.50 | 99.9% | 99.97% | 91.9% | 82.2% |
-| four leagues, mean | 100% | 1.67 | 99.98% | 99.95% | 95.8% | 82.2% |
-| four leagues, range | 100% | 1.50 to 2.02 | 99.93 to 99.99% | 99.93 to 99.98% | 91.9 to 98.2% | 56.3 to 99.6% |
+| three repeated leagues, final | 100% | 1.52 to 2.02 | 99.99% | 99.93 to 99.98% | 95.2 to 98.2% | 56.3 to 99.6% |
 
-pi_S, trained under random disturbances, lands 99.99% of the random episodes but 39.7% of those in
-which a learned adversary with the same physical budget chooses the disturbances. After ten league
-rounds the lander keeps its nominal precision and lands at least 91.9% of the episodes against each
-of the 85 adversaries of its league and audits.
-
-The league was repeated with four other training seeds, three of them to the end. The four finished
-leagues follow the same course. Success at s_8 against the whole population of each league rises
-from 62 ± 6% for pi_S to 98.2 ± 0.4% for the final lander (mean and 95% interval). What differs is
-the worst fresh adversary. Adversaries trained for two to four times longer than those of the league
-still find weaknesses in a final lander, usually ones that the landers of the other leagues do not
-share. The numbers are in [results/league/](results/league/), [results/leagues/](results/leagues/)
-and [results/longer_training/](results/longer_training/).
-
-## Check the results on a laptop
-
-Linux, Python 3.12, a C compiler. No GPU needed.
-
-```bash
-pip install -r requirements.txt   # PyTorch 2.10 or 2.11
-make smoke                        # PufferLib at the pinned commit + our patch, CPU build, 37 tests
-make checkpoints                  # the 144 policies (264 MB), checked against SHA256SUMS
-```
-
-The Protein sweep test prints a few `DLASCL ... illegal value` lines from LAPACK after the test
-summary. They are expected and do not fail the test.
-
-**One evaluation with the protocol of the paper** (10 s): the final lander against alpha_0 at the
-highest severity, 256 episodes.
-
-```bash
-make eval
-```
-```
-  "success_rate": 1.0,
-  "miss_m_successful": 3.8255822751671076,
-  "propellant_kg": 454.43989181518555,
-```
-
-**A stored result of the paper, recomputed bit for bit** (2 min). This is pi_S under random
-disturbances at s_8, 1024 episodes of the first held-out cohort. The run behind Fig. 8 recorded
-it in [results/landing/PS_random0.5.eval.json](results/landing/PS_random0.5.eval.json), with 1022
-landings. Every one of the 128 lanes gives the same metrics again, to the last bit.
+A stored result can be recomputed bit for bit in two minutes: pi_S under random disturbances at
+s_8, one of the runs behind Fig. 7.
 
 ```bash
 python scripts/evaluate.py --lander checkpoints/pi_S.pt --opponent random --severity 0.5 \
@@ -80,100 +135,94 @@ python -c "import json; f = lambda p: json.load(open(p))['lane_metrics']; \
 print(f('out.json') == f('results/landing/PS_random0.5.eval.json'))"     # True
 ```
 
-**Every figure of the paper, redrawn from [results/](results/)** (1 min):
+Section 7.9 of [docs/GUIDE.md](docs/GUIDE.md) maps every table and figure of the paper to its data
+and to the command that recomputes it, lists the files of the release, and gives the commands that
+retrain everything. [figures/README.md](figures/README.md) maps each figure to its script.
+
+### 5. Train your own league
+
+A league starts from the released pi_0, pi_S and alpha_0 and trains new adversaries and new landing
+policies with your seed. In every round, new adversaries train against the champion, the best
+landing policy so far. Then a copy of the champion trains against the whole population of
+adversaries, and it becomes the new champion only if it is clearly better against the population
+and still lands as well without them. At the end, fresh adversaries attack the final champion.
 
 ```bash
-make figures     # figures/*.pdf; figures/README.md maps each figure to its script and data
+# a league in miniature: two rounds with tiny budgets, five minutes on a laptop, numbers mean nothing
+python scripts/repeat_league.py --seed 1 --name my-first-league --smoke --device cpu --slots 2
+# a real league on a GPU
+make build
+python scripts/repeat_league.py --seed 7 --name my-league --rounds 3 --slots 4
 ```
 
-## Where the numbers come from
+On one NVIDIA L40S a round takes five to six hours. `--slots` is the number of jobs run at once,
+and `LEAGUE_GPUS=0,1,2,3` in front of the command spreads them over several GPUs. A stopped league
+resumes with the same command.
 
-The tables and figures of the paper are drawn from [results/](results/).
+Everything else is set in three files. Edit them and start a league with a new `--name`.
 
-- `results/foundation/`, `results/league/` and `results/long_adversaries/` are outputs of the
-  campaigns. They hold the same values as the run records of the release (`records.tar.gz`). Only
-  the paths of the run machine were shortened to the names of the released policies.
-- `results/leagues/`, `results/longer_training/` and `results/league/fresh_adversaries.json` gather
-  the repeated leagues and the longer training from the same records, with
-  [tools/league_data.py](tools/league_data.py).
-- `results/landing/`, `results/landing_full_population/`, `results/traces/` and
-  `results/ablation/` are the evaluations behind the figures, which `make paper-data` recomputes
-  from the released policies with [tools/paper_data.py](tools/paper_data.py).
-
-| Paper | Data | Recomputed by |
-|---|---|---|
-| Secs. IV.A and IV.B (pi_0, pi_S, alpha_0) | `results/foundation/stage-*.json` | `make foundation` |
-| Table 7, Fig. 6 | `results/league/final_round8.json`, `final_round10.json`, `final_metrics_*.csv` | `make league`, `make league-extension` |
-| Table 7, last column | `results/league/fresh_adversaries.json` | `scripts/longer_training.py attack` |
-| Table 7, four leagues. Fig. 8a, band. Fig. 11a | `results/leagues/leagues.json` | `scripts/repeat_league.py` |
-| Sec. IV.C, attacks that carry over to other leagues | `results/leagues/carry_over.json` | `scripts/league_swap.py` |
-| Table 8 | `results/traces/attack_table.json` | `make paper-data`, then `tools/attack_table.py` |
-| Fig. 7 | `results/league/league_progress.json` (the rounds and promotion panels of the league) | `make league`, `make league-extension` |
-| Fig. 8 | `results/landing/`, `results/landing_full_population/` | `make paper-data` |
-| Figs. 2, 3, 9 | `results/traces/` | `make paper-data` |
-| Fig. 10 | `results/long_adversaries/summary.json` | `python tools/long_adversaries.py` |
-| Fig. 11b | `results/longer_training/summary.json` | `scripts/longer_training.py` |
-| Fig. 12 | `results/ablation/` | `make paper-data` |
-
-`make paper-data` evaluates the released policies again (98 evaluation jobs, about two hours on one
-GPU). The campaign targets retrain everything. On one NVIDIA L40S the foundation took 3.4 hours, the
-league 49 hours and its extension 19 hours, from the event times in the records. A repeated league
-took about 32 hours while the four of them shared seven or eight L40S. The foundation imports pi_0
-from the sweep that produced it, and [configs/foundation.json](configs/foundation.json) says how to
-rerun that sweep as well. Every campaign caches its jobs and resumes where it stopped.
-
-## How it works
-
-```
-ocean/planetary_landing_6dof/   the simulator in C: rigid-body dynamics, contact, actuators, disturbances
-        |  compiled into PufferLib's extension module (pufferlib._C)
-league/train.py                 one job: PPO for one role (lander or adversary) against frozen opponents
-        |  launched as subprocesses by
-league/foundation.py            warm-up: nominal lander pi_0, stochastic lander pi_S, first adversary alpha_0
-league/league.py                league rounds: attack, rank, defend, promotion gate, final audit
-scripts/                        the league with other seeds, one more round, fresh adversaries
-        |  results and checkpoints in campaigns/<name>/
-tools/, figures/                the evaluation data behind the figures, and the figures
-```
-
-[docs/GUIDE.md](docs/GUIDE.md) walks through every piece, from how a C environment plugs into
-PufferLib to how a league round decides a promotion. [docs/environment.md](docs/environment.md)
-specifies the simulator: every observation, action, rule and reward term.
-[LLM_GUIDE.md](LLM_GUIDE.md) is a compact map of the repository for language-model assistants.
-
-| Path | Content |
+| File | What it sets |
 |---|---|
-| `ocean/` | the simulator (one C header), its PufferLib binding and the two builds (lander + adversary, lander only) |
-| `patches/pufferlib.patch` | changes to PufferLib 4.0: seeded cohorts, per-lane logs, recurrent resets |
-| `league/` | trainer, opponents, evaluation protocol and campaign controllers |
-| `configs/` | simulator settings and the campaign settings of the paper |
-| `scripts/` | setup, release downloads, single evaluations, the repeated leagues and the longer training |
-| `tools/` | the evaluation jobs behind the figures, their probes, the long-adversary experiment, Table 8, the data of the repeated leagues and the longer training |
-| `figures/` | the figures of the paper and the scripts that draw them |
-| `results/` | the data behind the figures and the tables of results |
-| `render/` | the video renderer (raylib) |
-| `tests/` | unit and physics-rule tests |
-| `docs/` | the guide and the simulator specification |
+| [configs/league.json](configs/league.json) | `attackers`: the adversaries of a round, one entry per strategy with its number of `seeds` (the paper: four strategies with two seeds, eight adversaries). `attacker_steps`, `defender_steps`: the training of an adversary and of the landing policy. `pool`: the share of nominal and random episodes. `gates`: the promotion gate. `final_challengers`: the fresh adversaries of the audit |
+| [configs/foundation.json](configs/foundation.json) | the warm-up that trains pi_S and alpha_0 (`make foundation`), and its hyperparameter sweeps: `trials` and `space` of each stage |
+| [configs/env_adversarial.ini](configs/env_adversarial.ini) | the simulator: vehicle, disturbance bounds (`adv_*`), reward (`reward_*`, `vref_*`) |
 
-## Release v1.1
+[docs/TRAINING.md](docs/TRAINING.md) explains every field, what a league writes while it trains,
+and how to train the warm-up again after changing the vehicle, the reward or the disturbances.
 
-| File | Size | Content |
-|---|---|---|
-| `checkpoints.tar.gz` | 264 MB | 144 policies: pi_0, pi_S, alpha_0, the ten league landers pi_L^(1) to pi_L^(10), the 80 league adversaries, 8 fresh adversaries, the 8 adversaries of Fig. 10, and the 35 landers and adversaries trained for longer. `manifest.json` maps each to its campaign path |
-| `checkpoints-repeats.tar.gz` | 629 MB | the 342 policies of the four repeated leagues (`make checkpoints-repeats`) |
-| `records.tar.gz` | 103 MB | what the campaign controllers wrote while training these policies: states, events, configs, opponent pools, promotion panels, audits, training logs. The other runs of the hyperparameter sweeps are not included |
-| `evaluations.tar.gz` | 508 MB | every evaluation of the paper's league (JSON with per-lane metrics) |
-| `pufferlib-d21a161a.tar.gz` | 112 MB | PufferLib at the pinned commit with raylib 5.5, used by `make setup` when GitHub is unreachable |
-| `landing_piL_vs_fresh_adversary_s8_{1080p,2160p}.mp4`, `trace_piL_vs_fresh_adversary_s8.bin` | 19 MB, 278 MB, 136 kB | the flight of the animation above and its trace |
+### 6. Evaluate your own league
 
-Adversary files are named after the round that trained them, from `r00` (round 1) to `r09` (round
-10). `fresh-r08-*` and `fresh-r10-*` attack pi_L^(8) and pi_L with the budget of an audit.
-`longer_training/` has a folder for each lander of Fig. 11b, with the other adversaries trained
-against it, named after their billions of steps. `repeats/seed<seed>/` holds the promoted landers of
-a repeated league, so a rejected round leaves a gap, and its adversaries. The scripts check the
-sha256 of every file they download against [deps.lock](deps.lock).
+```bash
+python scripts/league_summary.py my-league
+```
 
-Release v1.0 has the paper's league only.
+For one of the repeated leagues of the paper it prints:
+
+```
+round  challenger  hardest adversary  population mean
+    1  promoted     39.5% ->  99.5%           +30.8%
+    2  promoted     83.3% ->  99.6%            +2.3%
+  ...
+   10  promoted     97.1% ->  97.8%            +0.0%
+status: complete / complete
+landing policy: campaigns/league-seed2271828/checkpoints/planetary_landing_6dof_adversarial/r09-defender-0-a0/lander_0000000240123904.pt
+audit of the landing policy: success over the levels, and at severity 0.5
+  alpha_0                           99.9%   99.6%
+  r02-attacker-warm-s0-a0           98.0%   88.2%
+  ...
+  final-attacker-fresh-0-a0        100.0%   99.8%
+  final-attacker-fresh-1-a0        100.0%   99.8%
+```
+
+Each round shows the success of the champion against the hardest adversary of the population, and
+that of the challenger trained to replace it. The summary works while the league trains. Your
+policies are checkpoints like the released ones, so everything in step 3 works on them:
+
+```bash
+python scripts/evaluate.py --lander <landing policy> --opponent checkpoints/alpha_0.pt --severity 0.5
+python scripts/render_flight.py --lander <landing policy> --opponent <one of your adversaries> --severity 0.5
+```
+
+The audit of a league only has two fresh adversaries. To look harder for what is left, train more
+of them against your final policy, with the training of a league adversary and with more:
+
+```bash
+python scripts/longer_training.py attack --name my-audit --seed 7 --lander <landing policy> \
+    --budgets 5e8:2 1e9:2 2e9:2
+```
+
+Each budget is `steps:count`. In the paper, an adversary breaks a policy when it brings its success
+at s_8 below 50%.
+
+## More
+
+| | |
+|---|---|
+| [docs/TRAINING.md](docs/TRAINING.md) | training your own league in detail |
+| [docs/GUIDE.md](docs/GUIDE.md) | the whole code, from the simulator in C to the promotion gate, with recipes to change the reward, the observations, the disturbances and the network |
+| [docs/environment.md](docs/environment.md) | the simulator: every observation, action, rule and reward term |
+| [figures/README.md](figures/README.md), [render/README.md](render/README.md) | the figures of the paper, and the video renderer |
+| [LLM_GUIDE.md](LLM_GUIDE.md) | a compact map of the repository for language-model assistants |
 
 ## Citation
 

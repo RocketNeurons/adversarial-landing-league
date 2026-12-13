@@ -31,12 +31,12 @@ static void row_to_env(PlanetaryLanding6DOF* e, float f) {
 int main(int argc, char** argv) {
     if (argc < 3) { fprintf(stderr, "usage\n"); return 1; }
     FILE* f = fopen(argv[1], "rb"); fseek(f, 0, SEEK_END); long n = ftell(f) / sizeof(float); fseek(f, 0, SEEK_SET);
-    trace = malloc(n * sizeof(float)); fread(trace, sizeof(float), n, f); fclose(f); T = n / NF;
+    trace = malloc(n * sizeof(float)); n = fread(trace, sizeof(float), n, f); fclose(f); T = n / NF;
     float speed = argc > 3 ? atof(argv[3]) : 1.0f;
     float t0 = argc > 4 ? atof(argv[4]) : 0.0f, t1 = argc > 5 ? atof(argv[5]) : 1e9f;
     int legacy = 0; float still_t[16]; const char* still_f[16]; int nstill = 0;
     float cam_dist = -1, cam_el = -1, cam_az = -1;
-    float pb_t = -1, pb_dur = 4; int pane = 0, outcome = 0, nominal = 0, autozoom = 0, path = 0; float end_t = 0, pf = -1, pt = -1;
+    float pb_t = -1, pb_dur = 4; int pane = 0, outcome = 0, nominal = 0, autozoom = 0, path = 0; float end_t = 0, pf = -1, pt = -1, fps = 30;
     for (int i = 6; i < argc; i++) {
         if (!strcmp(argv[i], "--legacy")) legacy = 1;
         else if (!strcmp(argv[i], "--still") && i + 2 < argc) { still_t[nstill] = atof(argv[i+1]); still_f[nstill++] = argv[i+2]; i += 2; }
@@ -48,6 +48,7 @@ int main(int argc, char** argv) {
         else if (!strcmp(argv[i], "--path")) path = 1;
         else if (!strcmp(argv[i], "--pullback") && i + 2 < argc) { pb_t = atof(argv[i+1]); pb_dur = atof(argv[i+2]); i += 2; }
         else if (!strcmp(argv[i], "--outcome") && i + 2 < argc) { outcome = atoi(argv[i+1]); end_t = atof(argv[i+2]); i += 2; }
+        else if (!strcmp(argv[i], "--fps") && i + 1 < argc) { fps = atof(argv[i+1]); i += 1; }
         else if (!strcmp(argv[i], "--pscale") && i + 2 < argc) { pf = atof(argv[i+1]); pt = atof(argv[i+2]); i += 2; }
     }
     PlanetaryLanding6DOF e = {0};
@@ -66,18 +67,18 @@ int main(int argc, char** argv) {
     FILE* out = NULL;
     if (strcmp(argv[2], "-")) {
         char cmd[1024];
-        snprintf(cmd, sizeof cmd, "ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s %dx%d -r 30 -i - -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart %s", W, H, argv[2]);
+        snprintf(cmd, sizeof cmd, "ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s %dx%d -r %g -i - -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart %s", W, H, fps, argv[2]);
         out = popen(cmd, "w");
     }
     float tend = t1 < 1e8f ? t1 : (T - 1) * e.dt + 3.0f;
-    int frames = (int)((tend - t0) * 30.0f / speed);
+    int frames = (int)((tend - t0) * fps / speed);
     int last_trail = -1, si = 0;
     if (hd && t0 > 0) {   // pre-fill the trail so a clip starting mid-flight still shows the path flown so far
         for (int st = 0; st < (int)(t0 / e.dt) && st < T; st++) { float* rr = trace + st * NF; plhd_push_trail(hd, rr); }
         last_trail = (int)(t0 / e.dt) - 1;
     }
     for (int k = 0; k <= frames; k++) {
-        float tsim = t0 + k * speed / 30.0f;
+        float tsim = t0 + k * speed / fps;
         row_to_env(&e, tsim / e.dt);
         if (legacy) {
             c_render(&e);   // legacy path (also waits dt; fine offline)
@@ -105,7 +106,7 @@ int main(int argc, char** argv) {
             pl_update_camera(c, tgt);
             float gz = plhd_height(c->camera.position.x, c->camera.position.y) + 1.5f;
             if (c->camera.position.z < gz) c->camera.position.z = gz;
-            plhd_frame(hd, c->camera, &s, &e, speed / 30.0f);
+            plhd_frame(hd, c->camera, &s, &e, speed / fps);
         }
         if (out) { unsigned char* px = rlReadScreenPixels(W, H); fwrite(px, 1, W * H * 4, out); RL_FREE(px); }
         while (si < nstill && tsim >= still_t[si]) {

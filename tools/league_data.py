@@ -6,11 +6,11 @@
 --records is the unpacked records.tar.gz of the release. Writes, as stored in results/:
     leagues/leagues.json           the paper's league and its four repeats: every adversary
                                    against the champion it attacked, success against the whole
-                                   population at s_8, audit (Table 7, Figs. 8a and 11a)
+                                   population at s_8, audit (Table 8, Figs. 7a and 8a)
     leagues/carry_over.json        adversaries against the landers of other leagues, as written
                                    by scripts/league_swap.py (Sec. IV.C)
-    longer_training/summary.json   landers and adversaries trained for longer (Fig. 11b)
-    league/fresh_adversaries.json  four fresh adversaries per audit (Table 7, last column)
+    longer_training/summary.json   landers and adversaries trained for longer (Fig. 8c)
+    league/fresh_adversaries.json  four fresh adversaries per audit (Table 8)
 Policies go by their file names in checkpoints/.
 """
 import argparse
@@ -47,7 +47,7 @@ def one_more_round(records, lander):
 
 
 def population(folder, tag):
-    """Success at s_8 over a population flight, every adversary weighted equally (Fig. 8a)."""
+    """Success at s_8 over a population flight, every adversary weighted equally (Fig. 7a)."""
     episodes = load(folder / f"{tag}.probe.json")
     scored = load(folder / f"{tag}.eval.json")["episodes"]
     quota = round(scored / len({e["lane"] for e in episodes}))
@@ -125,7 +125,7 @@ def carry_over(records):
 
 
 def longer_training(records):
-    """Every lander of Fig. 11b against the adversaries trained against it."""
+    """Every lander of Fig. 8c against the adversaries trained against it."""
     against = {
         "pi_L": {**check(records, "check-fresh500M-paper"), **one_more_round(records, "league")},
         "one_more_round_3.4B": check(records, "check-grid1B-paper"),

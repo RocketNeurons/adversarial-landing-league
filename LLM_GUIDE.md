@@ -19,8 +19,8 @@ The pipeline has two campaigns, and a third group of runs follows them.
 - **League**: ten rounds. Each trains 8 adversaries against the champion, then fine-tunes a
   challenger against the whole population with PFSP weights. A gate promotes the challenger. A
   final audit trains fresh adversaries and scores everything on held-out seeds.
-- **After the league**: the league with four other training seeds (three finished, seed 3271828
-  stopped in its seventh round), one more round with long budgets, pi_S trained as long without
+- **After the league**: the league with four other training seeds (three finished and used by the
+  paper, seed 3271828 stopped in its seventh round), one more round with long budgets, pi_S trained as long without
   adversaries, fresh adversaries of three budgets, and adversaries flown against the landers of
   other leagues. docs/GUIDE.md, section 6.4.
 
@@ -42,10 +42,11 @@ league/jobs.py       campaign folder helpers, JobFailure, atomic writes
 league/foundation.py Foundation: stages, sweeps, scoring, freezing, evaluate(), make_config()
 league/league.py     League: rounds (attack, rank, defend, gate), stopping rules, audit, replay
 scripts/evaluate.py  one evaluation with the paper's protocol (the quickest way in)
+scripts/render_flight.py, league_summary.py
+                     a video of one flight; promotions and audit of a league in campaigns/
 scripts/repeat_league.py, longer_training.py, league_swap.py
                      the runs after the league: run_variant() in league/jobs.py changes settings of configs/
-tools/paper_data.py  the 98 evaluation jobs behind the figures; tools/probes/ record per-episode data
-tools/attack_table.py   Table 8, from the flights recorded by paper_data.py
+tools/paper_data.py  the 92 evaluation jobs behind the figures; tools/probes/ record per-episode data
 tools/league_data.py the data of those runs in results/, from the unpacked run records
 figures/scripts/     one script per figure, reading results/ only
 ```
@@ -111,7 +112,7 @@ make figures            # every figure from results/ (matplotlib 3.8.4)
 make foundation         # GPU: stages 2 and 3 (configs/foundation.json)
 make league             # GPU: rounds 1-8 and the audit (configs/league.json)
 make league-extension   # GPU: rounds 9-10, replaying 1-8 from the league's panels
-make paper-data         # GPU: tools/paper_data.py, the data behind Figs. 2, 3, 8, 9, 12
+make paper-data         # GPU: tools/paper_data.py, the data behind Figs. 2, 3, 7 and 9
 LEAGUE_GPUS=0,1 python scripts/repeat_league.py --seed 1271828   # jobs spread over two GPUs
 ```
 
@@ -133,7 +134,7 @@ compare the `lane_metrics` of the two JSON outputs. They must be equal, not just
 | Question | Place |
 |---|---|
 | a physics rule, reward term, termination | the header; docs/environment.md has the same in words |
-| why a number in the paper | results/ (see the README table), then the run records in the release |
+| why a number in the paper | results/ (docs/GUIDE.md, Sec. 7.9), then the run records in the release |
 | how the gate decides | `League.promote()` and `gates` in configs/league.json |
 | how opponents are mixed per lane | `OpponentPool` in league/opponents.py, pool JSONs written by `Foundation.pool()` |
 | the adversary's reward | `DualPolicyRunner.collect()` in league/runner.py (`role_reward`) |

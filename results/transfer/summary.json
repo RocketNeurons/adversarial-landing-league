@@ -1,0 +1,437 @@
+{
+ "note": "Success at s_8 of each policy against each adversary: scripts/evaluate.py --severity 0.5 --seed 92011 --episodes 256 (first held-out cohort). File names as in checkpoints/.",
+ "rows": [
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.69921875,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.99609375,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 0.99609375,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "alpha_0.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.6953125,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.99609375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 0.9921875,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 0.9921875,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/r00-attacker-warm-s0.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.91796875,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.84375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.9765625,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 0.99609375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-0.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.86328125,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.68359375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.89453125,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 0.94140625,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 0.9921875,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-1.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.9765625,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.66796875,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.97265625,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 0.8984375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 0.55859375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 0.96484375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-2.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 0.99609375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.05078125,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.71875,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.984375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 0.91015625,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 0.1953125,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 0.98828125,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 0.99609375,
+   "episodes": 256
+  },
+  {
+   "adversary": "adversaries/fresh-r10-3.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 0.91015625,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.41015625,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.55859375,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.71875,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 0.34375,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 0.125,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 1.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-0.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 0.97265625,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "pi_0.bin",
+   "success_s8": 0.0,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "pi_S.pt",
+   "success_s8": 0.640625,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "longer_training/random_only/lander.pt",
+   "success_s8": 0.10546875,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "pi_L_05.pt",
+   "success_s8": 0.55078125,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "pi_L_08.pt",
+   "success_s8": 0.046875,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "pi_L_10.pt",
+   "success_s8": 0.0859375,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "repeats/seed1271828/pi_L_10.pt",
+   "success_s8": 0.53125,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "repeats/seed2271828/pi_L_10.pt",
+   "success_s8": 0.71484375,
+   "episodes": 256
+  },
+  {
+   "adversary": "longer_training/pi_L/2B-1.pt",
+   "policy": "repeats/seed4271828/pi_L_10.pt",
+   "success_s8": 0.984375,
+   "episodes": 256
+  }
+ ]
+}

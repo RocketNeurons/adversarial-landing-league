@@ -1,44 +1,52 @@
-"""Fig. 8 of the paper: every lander at s_8.
+"""Fig. 7 of the paper: every landing policy after training.
 
-a) Success of pi_0, pi_S and the ten league landers pi_L^(1..10) without
-   disturbances, under the structured random laws and against the whole
-   adversary population: the 80 adversaries of the ten rounds, alpha_0 and
-   the four fresh adversaries of the two audits. Marker colour names the
-   lander, marker shape and line style the condition. The population value is
+a) Success at s_8 of pi_0, pi_S and the ten league policies pi_L^(1..10)
+   without disturbances, under the structured random laws and against the
+   whole adversary population: the 80 adversaries of the ten rounds, alpha_0
+   and the four fresh adversaries of the two audits. Marker colour names the
+   policy, marker shape and line style the condition. The population value is
    the mean over the adversaries of the success against each, so that every
    adversary counts once. The band is the range of the four leagues trained to
    the end, each against its own adversaries.
-b-f) One row per measure and one column per condition, each cell comparing
+b) Every policy of the league (columns, on the x axis of a) against every
+   adversary of the league (rows, grouped by the round that trained them,
+   alpha_0 first), the mean success at s_4 and s_8. Outlined: each policy
+   against the adversaries trained against it.
+c-g) One row per measure and one column per condition, each cell comparing
    pi_0, pi_S and pi_L as densities:
-   b) distance from the pad center where every episode ends,
-   c-e) speed, tilt and body rate at first contact of the successful landings,
-   f) propellant of each successful landing beyond that of pi_0 without
+   c) distance from the pad center where every episode ends,
+   d-f) speed, tilt and body rate at first contact of the successful landings,
+   g) propellant of each successful landing beyond that of pi_0 without
       disturbances from the same start, the starts paired by lane and by the
       index of the episode within its lane (only lanes 0-127 of the population
       runs share a start with pi_0).
-   Dashed lines mark the success limits and ticks the medians. A lander with
+   Dashed lines mark the success limits and ticks the medians. A policy with
    fewer than 20 episodes in a cell gets no curve.
 
-Data: results/landing/<lander>_<condition>.eval.json for the success without
+Data: results/landing/<policy>_<condition>.eval.json for the success without
 disturbances and under random laws,
-results/landing_full_population/<lander>_pool0.5.{eval,probe}.json for the
-population, results/leagues/leagues.json for the band, and the per-episode
-records <lander>_<condition>.probe.json of P0, PS and L10 for b-f. Only the
-first episodes of every lane up to the quota of the evaluation count.
+results/landing_full_population/<policy>_pool0.5.{eval,probe}.json for the
+population, results/leagues/leagues.json for the band, the crossplay matrix of
+results/league/final_round10.json (one cohort of 1024 episodes per severity
+level) with the rounds of results/league/league_progress.json for b, and the
+per-episode records <policy>_<condition>.probe.json of P0, PS and L10 for c-g.
+Only the first episodes of every lane up to the quota of the evaluation count.
 """
 import collections
 import json
+import math
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.offsetbox import AnnotationBbox, HPacker, TextArea
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import PercentFormatter
 
-from style import (DATA, FAINT, FM, FS, FULL, INK, LEAGUE, LS_NOMINAL,
-                   LS_RANDOM, MUTED, NOMINAL, ROBUST, Symbol, letter, rich,
-                   save, setup, tint)
+from style import (ATTACK, ATTACK_DARK, DATA, FAINT, FM, FS, FULL, INK, LEAGUE,
+                   LS_NOMINAL, LS_RANDOM, MUTED, NOMINAL, ROBUST, Symbol, letter,
+                   rich, save, setup, tint)
 
 setup()
 SEV = "0.5"
@@ -95,13 +103,16 @@ def measure(tag, key):
 # Layout in inches.
 W = FULL
 L_IN, R_IN = 0.62, 0.10
-A_TOP, A_H = 0.08, 1.42       # panel a
-A_GAP = 0.44                  # under a: its tick labels, then the column titles
+A_TOP, A_H = 0.08, 1.25       # panel a
+A_GAP = 0.38                  # under a: the names of the policies, shared with b
+B_H = 2.15                    # panel b
+B_GAP = 0.42                  # under b: its legend and colour bar
 HEAD = 0.20                   # column titles
-ROW_H, ROW_GAP = 0.44, 0.32   # cell of b-f, space under it for ticks and label
+ROW_H, ROW_GAP = 0.37, 0.30   # cell of c-g, space under it for ticks and label
 NROW = 5
 COL_GAP = 0.22
-H = A_TOP + A_H + A_GAP + HEAD + NROW * ROW_H + (NROW - 1) * ROW_GAP + 0.36
+H = (A_TOP + A_H + A_GAP + B_H + B_GAP + HEAD + NROW * ROW_H + (NROW - 1) * ROW_GAP
+     + 0.36)
 CW = (W - L_IN - R_IN - 2 * COL_GAP) / 3
 fig = plt.figure(figsize=(W, H))
 
@@ -160,7 +171,7 @@ ax.set_xticklabels([n for _, n, _ in LANDERS], fontsize=FM)
 ax.tick_params(axis="x", length=0)
 letter(ax, "a", -(L_IN - 0.10) / (W - L_IN - R_IN), 1.0)
 
-# Legend of a: conditions (marker shape, line style) and landers (colour), its
+# Legend of a: conditions (marker shape, line style) and policies (colour), its
 # top left at (lx, ly).
 lx, ly = W - R_IN - 2.75, A_TOP + A_H - 0.52
 for k, (_, label, mk, ls, lw) in enumerate(CONDS):
@@ -186,7 +197,87 @@ for k, (sym, word, c) in enumerate([(r"$\pi_0$", " nominal", NOMINAL),
                              transform=fig.transFigure, fc=c, lw=0))
     put(rich([sym, word]), lx2 + 0.16, y)
 
-# b-f: densities
+# b: every policy against every adversary
+rounds = json.loads((DATA / "league/league_progress.json").read_text())["rounds"]
+# Every round promotes its policy, so round k attacks the policy of column k.
+assert all(r["accepted"] for r in rounds)
+born = {}
+for r in rounds:
+    for a in r["blocks"][0]["before"]["attackers"]:
+        born.setdefault(a, r["round"])        # alpha_0 is folded into round 1
+# Rows: by round, alpha_0 first, then by strategy and name.
+STRAT = {"scratch": 1, "warm": 2, "midrange": 3, "history": 4}
+order = sorted(born, key=lambda a: (
+    born[a], 0 if a == "alpha0" else STRAT[a.split("-")[2]], a))
+# Crossplay: the attackers are keyed by checkpoint hash, the first ones in the
+# order of the archive.
+F = json.loads((DATA / "league/final_round10.json").read_text())
+cp = F["crossplay"]
+arch = ["alpha0"] + [q.split("/")[-2].removesuffix("-a0") for q in F["archive"][1:]]
+assert set(born) <= set(arch) and len(cp["defenders"]) == len(LANDERS) - 1
+cell = {(i, a): (cp["success"][d][h]["0.25"] + cp["success"][d][h]["0.5"]) / 2
+        for i, d in enumerate(cp["defenders"])
+        for h, a in zip(cp["attackers"], arch)}
+cmap = LinearSegmentedColormap.from_list(
+    "fail", ["#F6F2FC", "#E6DCF6", tint(ATTACK, 0.62), ATTACK, ATTACK_DARK, "#2A1A48"])
+
+
+def scale(p):
+    """Colour scale of a success rate p, on log10 of the failure rate: a
+    failure rate of 0.1 % or less maps to 0, one of 100 % to 1."""
+    return float(np.clip((math.log10(max(1 - p, 1e-3)) + 3) / 3, 0, 1))
+
+
+GROUP_GAP, CELL_W = 1.3, 0.86   # space between rounds (rows), width of a column
+ypos, y = {}, 0.0
+for k in range(len(rounds)):
+    for a in order:
+        if born[a] == k:
+            ypos[a] = y
+            y += 1.0
+    y += GROUP_GAP
+bx = add_axes(L_IN, A_TOP + A_H + A_GAP, W - L_IN - R_IN, B_H)
+for i in range(len(cp["defenders"])):
+    for a in order:
+        bx.add_patch(Rectangle((i + 1 - CELL_W / 2, ypos[a] + 0.07), CELL_W, 0.86,
+                               fc=cmap(scale(cell[(i, a)])), lw=0))
+for k in range(len(rounds)):
+    rows = [ypos[a] for a in order if born[a] == k]
+    bx.add_patch(Rectangle((k + 1 - CELL_W / 2 - 0.03, min(rows) - 0.25), CELL_W + 0.06,
+                           max(rows) - min(rows) + 1.5, fc="none", ec=INK, lw=0.9,
+                           zorder=5, clip_on=False))
+    bx.text(0.5, (min(rows) + max(rows) + 1) / 2, f"round {k + 1}",
+            ha="right", va="center", fontsize=FS, color=INK)
+bx.text(len(cp["defenders"]) + CELL_W / 2 + 0.06, ypos["alpha0"] + 0.5, r"$\alpha_0$",
+        ha="left", va="center", fontsize=6.0, color=ATTACK_DARK, clip_on=False)
+bx.set_xlim(ax.get_xlim())
+bx.set_ylim(y - GROUP_GAP + 0.3, -0.3)
+bx.set_xticks([])
+bx.set_yticks([])
+bx.grid(False)
+for sp in bx.spines.values():
+    sp.set_visible(False)
+bx.set_ylabel("adversaries, by the round\nthat trained them", labelpad=14)
+letter(bx, "b", -(L_IN - 0.10) / (W - L_IN - R_IN), 1.0)
+# Legend of b under it, the outline from the left edge of the pi_S column.
+yl = A_TOP + A_H + A_GAP + B_H + 0.15
+x0 = L_IN + (W - L_IN - R_IN) * (1 - CELL_W / 2 + 0.6) / (len(LANDERS) - 1 + 1.2)
+fig.add_artist(Rectangle((x0 / W, (H - yl - 0.045) / H), 0.16 / W, 0.09 / H,
+                         transform=fig.transFigure, fc="none", ec=INK, lw=0.9))
+put(rich(["each policy against the adversaries trained against it"], MUTED), x0 + 0.22, yl)
+cax = add_axes(W - R_IN - 0.09 - 1.45, yl - 0.045, 1.45, 0.09)
+cax.imshow(np.linspace(1, 0, 256)[None], aspect="auto", cmap=cmap, extent=(0, 1, 0, 1))
+cax.set_yticks([])
+cax.grid(False)
+cax.set_xticks([1 - scale(p) for p in (0.0, 0.9, 0.99, 0.999)])
+cax.set_xticklabels(["0%", "90%", "99%", "99.9%"])
+cax.tick_params(length=1.5, labelsize=5.8, pad=1.2)
+for sp in cax.spines.values():
+    sp.set_visible(False)
+put(rich(["success, mean of ", r"$s_4$", " and ", r"$s_8$"], MUTED),
+    W - R_IN - 0.09 - 1.45 - 0.08, yl, ha=1.0)
+
+# c-g: densities
 COLS = [("nominal", "no disturbance"), (f"random{SEV}", "structured random"),
         (f"pool{SEV}", "adversary population")]
 TRIO = [("P0", NOMINAL), ("PS", ROBUST), ("L10", LEAGUE)]
@@ -223,11 +314,11 @@ def density(v, lo, hi, log):
     return (10 ** g if log else g), k
 
 
-y0 = A_TOP + A_H + A_GAP
+y0 = A_TOP + A_H + A_GAP + B_H + B_GAP
 # Column titles at 7.4 pt.
 for c, (cond, title) in enumerate(COLS):
     parts = [TextArea(title, textprops=dict(fontsize=7.4, color=INK))]
-    if cond.startswith("pool"):       # pi_0 has no curve in c-f of this column
+    if cond.startswith("pool"):       # pi_0 has no curve in d-g of this column
         parts += [TextArea("   (", textprops=dict(fontsize=FS, color=MUTED)),
                   Symbol(r"$\pi_0$", textprops=dict(fontsize=FM, color=MUTED)),
                   TextArea(" lands none)", textprops=dict(fontsize=FS, color=MUTED))]
@@ -272,7 +363,7 @@ for r, (key, xlabel, log, (lo, hi), ticks, tlabels,
         if c == 1:
             cx.set_xlabel(xlabel, labelpad=2)
         if c == 0:
-            letter(cx, "bcdef"[r], -(L_IN - 0.10) / CW, 1.0)
+            letter(cx, "cdefg"[r], -(L_IN - 0.10) / CW, 1.0)
             if reflabel:              # the limit, once per row
                 cx.annotate(reflabel, (ref, ymax), xytext=(2.5, -1),
                             textcoords="offset points", ha="left", va="top",

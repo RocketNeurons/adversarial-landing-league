@@ -1,4 +1,4 @@
-"""Fig. 8: one landing record per finished episode (PROBE_OUT json).
+"""Fig. 7: one landing record per finished episode (PROBE_OUT json).
 
 Each record holds the spawn altitude, the outcome, the final x and y, the speed, vertical
 speed, tilt and body rate at the first foot contact, the propellant used, the episode length

@@ -1,4 +1,4 @@
-"""Fig. 6 of the paper: the gap Monte Carlo testing misses, by severity level.
+"""Fig. 5 of the paper: the gap Monte Carlo testing misses, by severity level.
 
 Success of pi_S under structured random disturbances and against alpha_0, and of
 the final league lander pi_L against its strongest adversary, the one with the

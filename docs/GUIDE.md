@@ -109,16 +109,17 @@ configs/
 scripts/
   setup_pufferlib.sh    fetch + patch + link (called by `make setup`)
   evaluate.py           evaluate one lander against one condition, paper protocol
+  render_flight.py      the same flight as a video
+  league_summary.py     promotions and audit of a league in campaigns/
   repeat_league.py      the league again with another training seed (GPU, Sec. 6.4)
   longer_training.py    one more round, training without adversaries, fresh adversaries (GPU, Sec. 6.4)
   league_swap.py        adversaries against the landers of other leagues (GPU, Sec. 6.4)
   download_checkpoints.sh   the released policies (`make checkpoints`)
   fetch_asset.sh        download one release file and check its sha256
 tools/
-  paper_data.py         recompute the evaluation data behind the figures (98 jobs, GPU)
+  paper_data.py         recompute the evaluation data behind the figures (92 jobs, GPU)
   probes/               evaluation hooks that record per-episode records, full traces, channel ablations
-  attack_table.py       Table 8: how five disturbance sources attack, from the recorded flights
-  long_adversaries.py   Fig. 10: two adversaries trained 1e9 more steps against pi_L^(6) (GPU)
+  long_adversaries.py   Fig. 8b: two adversaries trained 1e9 more steps against pi_L^(6) (GPU)
   league_data.py        the data of the repeated leagues and the longer training, from the run records
 figures/                the paper's figures (PDF, PNG) and the scripts that draw them from results/
 render/                 the video renderer (raylib) and its trace tools
@@ -129,6 +130,8 @@ results/                the small files behind the figures and the tables of res
   leagues/              the five leagues, and their adversaries against the landers of the others
   longer_training/      landers and adversaries trained for longer
   landing/, landing_full_population/, traces/, ablation/, long_adversaries/   figure data
+  transfer/             eight adversaries against nine landers at s_8 (Sec. IV.D)
+  integration_step/     the landings again with a ten times finer integration step (Sec. III.G)
 checkpoints/            released policies (not in git; `make checkpoints`, `make checkpoints-repeats`)
 campaigns/              campaign folders (not in git); the paper's are in the release (records.tar.gz)
 .deps/                  the PufferLib checkouts (not in git; `make setup`)
@@ -368,7 +371,7 @@ python -m league.league --config configs/league_extension.json --name league-ext
 ### 6.1 The campaign folder
 
 `campaigns/<name>/` (see `league/jobs.py` docstring). The folders of the paper's campaigns, without their
-checkpoints, are in `records.tar.gz` and `evaluations.tar.gz` of the release (see the README).
+checkpoints, are in `records.tar.gz` and `evaluations.tar.gz` of the release (Sec. 7.9).
 
 | file | what to look at |
 |---|---|
@@ -433,10 +436,10 @@ python scripts/league_swap.py                         # do attacks carry over? n
 ```
 
 `attack` uses the seeds of the audit in order, so `1e9:2:2` adds a third and a fourth fresh
-adversary to the two of an audit, as in the last column of Table 7. For the final lander of a
+adversary to the two of an audit, as in Table 8. For the final lander of a
 repeated league, pass its training seed with `--seed`.
 
-In Fig. 11b, the lander with 4.8 billion steps is the one `round` trains, and the lander with
+In Fig. 8c, the lander with 4.8 billion steps is the one `round` trains, and the lander with
 3.4 billion is its checkpoint at step 1,006,632,960. The adversaries of 2e9 steps against pi_L are
 the two that `round` trains from scratch.
 
@@ -509,9 +512,14 @@ write a class with the same methods as `MinGRUPolicy` (`initial_state`, `act`,
 
 ### 7.7 Record a flight and render a video
 
-See `render/README.md`: record a flight with `tools/probes/probe_trace.py`,
-turn one lane into a trace with `render/obs_to_trace.py`, render it with
-`render/build/hd_replay` (`make render` builds it).
+```bash
+python scripts/render_flight.py --lander checkpoints/pi_L_10.pt --opponent checkpoints/alpha_0.pt \
+    --severity 0.5 --output landing.mp4
+```
+
+It runs the three steps of `render/README.md`: record the flights with
+`tools/probes/probe_trace.py`, turn one into a trace with `render/obs_to_trace.py`, and
+render it with `render/build/hd_replay`. Do them by hand for a chosen camera or a 4K video.
 
 ### 7.8 Try a new idea, end to end
 
@@ -539,11 +547,66 @@ Say you change the reward. The loop that tells you whether it helped:
 4. Only when a change is clearly better, run it as a campaign (a new `--name`, so the protocol lock keeps old
    and new results apart), and report held-out cohorts (92011, 93020, 94038) only at the end.
 
-### 7.9 Rebuild the paper figures
+### 7.9 Reproduce the paper
 
 ```bash
-make figures   # every figure from results/ (figures/README.md)
+make eval        # one evaluation with the paper's protocol: pi_L against alpha_0 at s_8
+make figures     # every figure from results/ (figures/README.md)
+make paper-data  # the 92 evaluations behind the figures, from the released policies (GPU, 2 h)
 ```
+
+The tables and figures of the paper are drawn from `results/`:
+
+| Paper | Data in `results/` | Recomputed by |
+|---|---|---|
+| Secs. IV.A and IV.B (pi_0, pi_S, alpha_0) | `foundation/stage-*.json` | `make foundation` |
+| Table 8, Figs. 5 and 6 | `league/final_round8.json`, `final_round10.json`, `league_progress.json` | `make league`, `make league-extension` |
+| Table 8, fresh adversaries. Fig. 8c | `league/fresh_adversaries.json`, `longer_training/summary.json` | `scripts/longer_training.py` |
+| Table 8, repeated leagues. Fig. 7a, band. Fig. 8a | `leagues/leagues.json` | `scripts/repeat_league.py` |
+| Sec. IV.C, attacks that carry over to other leagues | `leagues/carry_over.json` | `scripts/league_swap.py` |
+| Fig. 7 | `landing/`, `landing_full_population/` | `make paper-data` |
+| Figs. 2, 3 and 9 | `traces/` | `make paper-data` |
+| Fig. 8b | `long_adversaries/summary.json` | `tools/long_adversaries.py` |
+| Sec. IV.D, reduced attacks and other policies | `ablation/`, `transfer/summary.json` | `make paper-data`, `scripts/evaluate.py` |
+| Sec. III.G, finer integration step | `integration_step/summary.json` | `patches/integration_substeps.patch`, `scripts/evaluate.py` |
+
+`foundation/`, `league/` and `long_adversaries/` are outputs of the campaigns. They hold the same
+values as the run records of the release, with the paths of the run machine shortened to the names
+of the released policies. `leagues/`, `longer_training/` and `league/fresh_adversaries.json` gather
+the repeated leagues and the longer training from the same records with `tools/league_data.py`.
+The stored traces keep only the observation columns that the figures read.
+
+The campaign targets retrain everything: `make foundation` (3.4 hours on one NVIDIA L40S),
+`make league` (49 hours) and `make league-extension` (19 hours), and the scripts of Sec. 6.4. The
+foundation imports pi_0 from the sweep that produced it, and `configs/foundation.json` says how to
+rerun that sweep as well.
+
+The paper counts over the four leagues that ran their ten rounds: its own and the repeats with
+seeds 1271828, 2271828 and 4271828. A fourth repeat (3271828) stopped in its seventh round. Its
+policies and records are in the release and in `results/leagues/`, and the paper does not use it.
+
+The finer integration step of Sec. III.G is not part of the simulator. Apply
+`patches/integration_substeps.patch` to a copy of the repository, build it, and run
+`PL_SUBSTEPS=10 python scripts/evaluate.py ...`: every control step of 0.1 s is then integrated in
+ten Runge-Kutta steps with the commands held.
+
+**Release v1.1.**
+
+| File | Size | Content |
+|---|---|---|
+| `checkpoints.tar.gz` | 264 MB | 144 policies: pi_0, pi_S, alpha_0, the ten league policies, the 80 league adversaries, 8 fresh adversaries, the 8 adversaries of Fig. 8b, and the 35 policies and adversaries trained for longer (Fig. 8c). `manifest.json` maps each to its campaign path |
+| `checkpoints-repeats.tar.gz` | 629 MB | the 342 policies of the repeated leagues |
+| `records.tar.gz` | 103 MB | what the campaigns wrote while training these policies: states, events, configs, opponent pools, promotion panels, audits, training logs |
+| `evaluations.tar.gz` | 508 MB | every evaluation of the paper's league (JSON with per-lane metrics) |
+| `pufferlib-d21a161a.tar.gz` | 112 MB | PufferLib at the pinned commit with raylib 5.5, used by `make setup` when GitHub is unreachable |
+| `landing_piL_vs_fresh_adversary_s8_{1080p,2160p}.mp4`, `trace_piL_vs_fresh_adversary_s8.bin` | 19 MB, 278 MB, 136 kB | the flight of the animation above and its trace |
+
+Adversary files are named after the round that trained them, from `r00` (round 1) to `r09` (round
+10). `fresh-r08-*` and `fresh-r10-*` attack pi_L^(8) and pi_L with the budget of an audit.
+`longer_training/` has a folder for each lander of Fig. 8c, with the other adversaries trained
+against it, named after their billions of steps. `repeats/seed<seed>/` holds the promoted policies
+of a repeated league, so a rejected round leaves a gap, and its adversaries. The scripts check the
+sha256 of every file they download against `deps.lock`. Release v1.0 has the paper's league only.
 
 ---
 

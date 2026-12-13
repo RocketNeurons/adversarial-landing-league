@@ -63,15 +63,21 @@ def summary(lane):
 lane = a.lane
 if lane < 0:
     # A typical landing: median turn rate at first contact, start at 300-700 m, on the pad.
+    # Without one, any flight that reaches the ground, or the first flight.
     S = [s for s in map(summary, range(OBS.shape[1])) if s]
-    med = np.median([abs(s["turn"]) for s in S])
-    good = [s for s in S if 300 <= s["z0"] <= 700 and s["final_xy"] < 10]
-    lane = min(good, key=lambda s: abs(abs(s["turn"]) - med))["lane"]
-    print(f"median |turn| at first contact {med:.0f} deg/s over {len(S)} landings")
+    lane = 0
+    if S:
+        med = np.median([abs(s["turn"]) for s in S])
+        good = [s for s in S if 300 <= s["z0"] <= 700 and s["final_xy"] < 10]
+        lane = min(good or S, key=lambda s: abs(abs(s["turn"]) - med))["lane"]
+        print(f"median |turn| at first contact {med:.0f} deg/s over {len(S)} landings")
 s = summary(lane)
-print(f"lane {lane}: start {s['z0']:.0f} m, first contact at {s['contact'] * 0.1:.1f} s "
-      f"turning {s['turn']:.0f} deg/s tilted {s['tilt']:.1f} deg, "
-      f"ends at {(s['steps'] - 1) * 0.1:.1f} s, {s['final_xy']:.1f} m from the center")
+if s:
+    print(f"lane {lane}: start {s['z0']:.0f} m, first contact at {s['contact'] * 0.1:.1f} s "
+          f"turning {s['turn']:.0f} deg/s tilted {s['tilt']:.1f} deg, "
+          f"ends at {(s['steps'] - 1) * 0.1:.1f} s, {s['final_xy']:.1f} m from the center")
+else:
+    print(f"lane {lane}: no first contact recorded")
 
 o, act = lane_data(lane)
 n = len(o)

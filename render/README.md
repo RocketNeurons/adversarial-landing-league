@@ -13,7 +13,20 @@ torque (lavender ring), and a heads-up display. The video at the top of the READ
 | `build.sh` | builds `build/hd_replay` against raylib 5.5 from the PufferLib checkout |
 | `resources/shared/` | HUD fonts: Roboto and JetBrains Mono, both under the SIL Open Font License 1.1 (license files next to them) |
 
-## Steps
+## One command
+
+```bash
+python scripts/render_flight.py --lander checkpoints/pi_L_10.pt --opponent checkpoints/alpha_0.pt \
+    --severity 0.5 --output landing.mp4 --size 1280 720 --fps 30 --speed 1
+```
+
+It flies 64 landings, picks a typical one (`--flight N` picks another) and renders it with the
+camera following the lander. It needs `ffmpeg` and `xvfb-run`, and builds the renderer on its first
+call. A 70 s flight at 1280x720 takes about three minutes on a laptop.
+
+## Step by step
+
+For a chosen flight, camera or frame size, as for the video at the top of the README:
 
 ```bash
 make render                                   # builds render/build/hd_replay
@@ -40,6 +53,7 @@ flags start at the sixth argument, so give `t_start` and `t_end` first:
 | Flag | Effect |
 |---|---|
 | `--size W H` | frame size (the HUD is laid out for 1280x720; at 4K hide it with `PL_RENDER_HUD=0`) |
+| `--fps N` | frames per second (30 by default) |
 | `--autozoom` | the camera follows and zooms with the altitude |
 | `--cam dist elev az` | fixed camera; `--cam 16 0.22 0.6` gives a touchdown close-up |
 | `--outcome 1/-1 t_end` | show the landing or crash banner from `t_end` |

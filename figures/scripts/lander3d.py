@@ -1,11 +1,12 @@
 """Lander geometry, with the 16 RCS units in simulator order and the torque
-authority they leave after outages, and the orthographic drawing of Fig. 3."""
+authority they leave after outages, and the orthographic drawing of Figs. 3
+and 9."""
 import itertools
 
 import numpy as np
 from matplotlib.patches import Ellipse, FancyArrowPatch, Polygon
 
-from style import EDGE, FAIL, INK, METAL, PLUME
+from style import EDGE, FAIL, INK, METAL, PLUME, tint
 
 # Half side of the body, foot offset and foot height (m).
 h, foot, fz = 2.0, 4.0, -3.5
@@ -84,8 +85,10 @@ def _box(ax, c, half, z, lw):
 
 def draw(ax, failed, plume, plume_tilt):
     """Draw the lander with the units named in failed in red and the plume at
-    plume times its full length, tilted by plume_tilt (rad). Returns screen
-    points: centre of mass, nozzle exit and the RCS pod of each corner."""
+    plume times its full length, tilted by plume_tilt (rad). When failed maps
+    each name to how often the unit fails (0 to 1), the red is as strong as
+    that share. Returns screen points: centre of mass, nozzle exit and the RCS
+    pod of each corner."""
     pts = {}
     legs = []
     for sx in (-1, 1):
@@ -156,6 +159,8 @@ def draw(ax, failed, plume, plume_tilt):
             start = pod + 0.36 * d + (0.12 * out if d[2] != 0 else 0)
             end = start + (0.95 if d[2] == 0 else 0.75) * d
             color = FAIL if dead else (INK if d[2] == 0 else "#7d828c")
+            if dead and isinstance(failed, dict):
+                color = tint(FAIL, 0.18 + 0.82 * float(failed[name]))
             z = (8.5 if P(start)[1] < 1.2 else 4.4) + (0.2 if dead else 0)
             ax.add_patch(FancyArrowPatch(S(start), S(end), arrowstyle="-|>", mutation_scale=5.5,
                                          color=color, lw=1.5 if dead else 0.9, shrinkA=0, shrinkB=0,

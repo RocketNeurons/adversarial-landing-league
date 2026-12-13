@@ -3,21 +3,20 @@
 
 Every job is one evaluation (league.train --eval-only) on the first held-out cohort
 (seed 92011) with a probe from tools/probes that records per-episode or per-step data:
-    landing                  probe_landing: per-episode records (Fig. 8), 1024 episodes
+    landing                  probe_landing: per-episode records (Fig. 7), 1024 episodes
                              per condition
-    landing_full_population  the same against all 85 adversaries (Fig. 8a)
+    landing_full_population  the same against all 85 adversaries (Fig. 7a)
     traces                   probe_trace: full state of every lane until its first episode
-                             ends (Figs. 2, 3, 9 and Table 8)
+                             ends (Figs. 2, 3 and 9)
     ablation                 probe_ablation: pi_S against alpha_0 with channel groups
-                             switched off (Fig. 12)
-    repeats                  probe_landing for the repeated leagues (band of Fig. 8a): pi_S
+                             switched off (Sec. IV.D)
+    repeats                  probe_landing for the repeated leagues (band of Fig. 7a): pi_S
                              and their landers against the whole population of their league,
                              32 more jobs once their policies are in checkpoints/repeats
-Conditions: nominal, random<s> (structured random laws), alpha<s> (alpha_0), strong<s>
-(the hardest adversary of pi_L^(8) in the round-8 audit), fresh0<s> and fresh1<s> (fresh
-adversaries of the round-8 audit), gfresh0<s> (of the round-10 audit), pool<s> (the
-round-8 test set of 67 adversaries) and full<s> (all 85). Existing outputs are skipped,
-so a rerun resumes. The 98 jobs of the paper's league take about two hours on one GPU, 6 at
+Conditions: nominal, random<s> (structured random laws), alpha<s> (alpha_0), fresh0<s> (the
+first fresh adversary of the round-8 audit), gfresh3<s> (the fourth fresh adversary trained
+against the final policy), pool<s> (the round-8 test set of 67 adversaries) and full<s> (all 85). Existing outputs are skipped,
+so a rerun resumes. The 92 jobs of the paper's league take about two hours on one GPU, 6 at
 a time.
 
     python tools/paper_data.py --out runs/paper_data [--jobs 6] [--only landing] [--dry]
@@ -75,10 +74,8 @@ def setup(out):
     opponents = {
         "random": ["--opponent-pool", str(random_pool)],
         "alpha": ["--adversary-checkpoint", str(CK / "alpha_0.pt")],
-        "strong": ["--adversary-checkpoint", str(released(r8["opponents"][1]))],
         "fresh0": ["--adversary-checkpoint", str(released(r8["fresh"][0]))],
-        "fresh1": ["--adversary-checkpoint", str(released(r8["fresh"][1]))],
-        "gfresh0": ["--adversary-checkpoint", str(released(r10["fresh"][0]))],
+        "gfresh3": ["--adversary-checkpoint", str(CK / "adversaries" / "fresh-r10-3.pt")],
         "pool": ["--opponent-pool", str(pool_file(out, "pool_round8", round8))],
         "full": ["--opponent-pool", str(pool_file(out, "pool_all", everyone))],
     }
@@ -121,13 +118,10 @@ def job(out, opponents, config, device, kind, tag, cond, lanes, episodes, abl=No
 def jobs(out, opponents, config, device):
     J = []
     add = lambda *a: J.append(job(out, opponents, config, device, *a))  # noqa: E731
-    for c in ("strong0.5", "strong0.25", "fresh00.5", "fresh10.5"):
-        add("traces", "L8", c, 256, 256)
-    for c in ("strong0.5", "alpha0.25", "alpha0.5"):
-        add("traces", "PS", c, 256, 256)
-    for c in ("random0.125", "random0.25", "random0.5"):
-        add("traces", "PS", c, 128, 128)
-    add("traces", "L10", "fresh00.5", 256, 256)
+    add("traces", "L10", "fresh00.5", 256, 256)                                   # Fig. 2
+    add("traces", "PS", "random0.25", 128, 128)                                   # Fig. 3
+    for tag, c in (("PS", "random0.5"), ("PS", "alpha0.5"), ("L10", "gfresh30.5")):   # Fig. 9
+        add("traces", tag, c, 256, 256)
     for s in ("0.1875", "0.25", "0.375", "0.5"):
         for abl in ("none", "force+thrust+misalign", "force+torque+thrust+misalign", "rcs"):
             add("ablation", "PS", f"alpha{s}", 128, 512, abl)
