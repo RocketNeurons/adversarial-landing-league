@@ -1,8 +1,10 @@
 """Fig. 4 of the paper: the training pipeline.
 
-Every step is one card, landers on top and disturbances below. Its tinted half
-is the side that trains, with the settings tagged at its top right, while the
-other half is fixed (padlock when it is a frozen policy).
+The step numbers run along one row joined by arrows, each name under its number,
+and all lettering is 8.65 pt (8 pt on the page). Every step is one card, landers
+on top and disturbances below. Its tinted half is the side that trains, with the
+settings tagged at its top right, while the other half is fixed (padlock when it
+is a frozen policy).
 Warm-up (left): four hyperparameter sweeps. Each sweep is a deck of cards, one
 run per setting, and the step card is the best run (star), drawn out in front
 of the others.
@@ -19,14 +21,14 @@ the mean as a line and the worst case as the lower edge of its band: each
 attack lowers them and each defense lifts them, until they plateau.
 
 Reads nothing under results/: the run counts of the sweeps are those of
-Table 6, the shares of the curriculum those of Sec. III.E, and the success
+Table 4, the shares of the curriculum those of Sec. III.E, and the success
 curves sketch the measured ones of Fig. 6.
 """
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Arc, Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
 
-from style import (ATTACK, FM, FS, FULL, INK, LEAGUE, MUTED, NOMINAL, ROBUST,
+from style import (ATTACK, FULL, INK, LEAGUE, MIN_PT, MUTED, NOMINAL, ROBUST,
                    badge, save, setup, shade, side_lander, tint)
 
 ADV = "#8B63CF"                  # adversary strokes and labels
@@ -35,10 +37,11 @@ GOLD = "#F2C94C"                 # crown and star
 STOP = "#A07A12"                 # the stop branch (dark gold, legible as text)
 # Shades of the adversaries, from easy to hard for the champion.
 HARD = ["#D2C2EE", "#B49BE0", "#9574CF", "#7550B5", "#553691"]
-FT = 7.4                         # names (pt)
+# Labels, names and symbols (pt), all at the smallest lettering of the paper.
+FS = FT = FM = MIN_PT
 setup()
 plt.rcParams["mathtext.cal"] = "cmsy10"  # the calligraphic A of the population
-W, H = FULL, 2.96
+W, H = FULL, 3.57
 fig = plt.figure(figsize=(W, H))
 ax = fig.add_axes([0, 0, 1, 1])          # in inches
 ax.set_xlim(0, W)
@@ -117,10 +120,10 @@ def flat(x, y, color=NOMINAL, w=0.28):
 def pool(x, y, r=0.034):
     """The population: alpha_0 (ringed) among the adversaries of every round,
     darker = harder for the champion."""
-    shades = [[None, 3, 1], [4, 0, 2], [1, 3, 0]]
-    for i in range(3):
-        for j in range(3):
-            px, py = x + (j - 1) * 2.35 * r, y + (1 - i) * 2.35 * r
+    shades = [[None, 3, 1, 4], [0, 2, 3, 1]]
+    for i in range(2):
+        for j in range(4):
+            px, py = x + (j - 1.5) * 2.35 * r, y + (0.5 - i) * 2.35 * r
             if shades[i][j] is None:
                 token(px, py, r=r, fc=ATTACK, ring=INK)
             else:
@@ -130,7 +133,7 @@ def pool(x, y, r=0.034):
 def deck(x, n, color, trains, ins=0.04, up=0.05):
     """A sweep: a deck of step cards, one per run, the best one (star) drawn
     out in front."""
-    w = CW - G
+    w = CW - GW
     for k in (3, 2, 1):
         ax.add_patch(FancyBboxPatch((x - w / 2 + ins * k, CB + up * k),
                                     w - 2 * ins * k, CT - CB,
@@ -139,7 +142,7 @@ def deck(x, n, color, trains, ins=0.04, up=0.05):
                                     ec=tint(color, 0.55 - 0.07 * k), lw=0.6,
                                     zorder=0.65 - 0.01 * k))
     w0, w1 = text_width(n, FT, fontweight="bold"), text_width("runs")
-    x0, yb = x - (w0 + 0.035 + w1) / 2, CT + 3 * up + 0.05
+    x0, yb = x - (w0 + 0.035 + w1) / 2, (CT + 3 * up + Y_NAME - 0.06) / 2 - 0.04
     say(x0, yb, n, INK, FT, ha="left", va="baseline", fontweight="bold")
     say(x0 + w0 + 0.035, yb, "runs", MUTED, FS, ha="left", va="baseline")
     star(x + w / 2 - 0.01, CT - 0.01)
@@ -200,18 +203,18 @@ def card(x, w, color, trains=None):
 
 
 def name(x, y, main, sub=None, size=FT, sym=None):
-    """Name under a glyph (top at y), symbols larger than words, and an
-    optional muted line below it. A subscripted symbol at the end of that line
-    (sym) is set at the math size, so that its subscript stays legible."""
-    say(x, y, main, INK, size, va="top")
+    """Name under a glyph (top at y) and an optional muted line below it, which
+    may end in a symbol (sym). The name is set on a baseline, so that words and
+    symbols line up across the cards."""
+    say(x, y - 0.105, main, INK, size, va="baseline")
     if not sub:
         return
-    t = say(x, y - 0.215, sub, MUTED, FS, va="baseline", ha="left")
+    t = say(x, y - SUB, sub, MUTED, FS, va="baseline", ha="left")
     w0 = width(t)
     if sym is None:
         t.set_x(x - w0 / 2)
         return
-    m = say(x, y - 0.215, sym, MUTED, FM, va="baseline", ha="left")
+    m = say(x, y - SUB, sym, MUTED, FM, va="baseline", ha="left")
     w1 = width(m)
     t.set_x(x - (w0 + 0.025 + w1) / 2)
     m.set_x(x - (w0 + 0.025 + w1) / 2 + w0 + 0.025)
@@ -224,16 +227,13 @@ def text_width(s, size=FS, **kw):
     return w
 
 
-def chip_width(s):
-    return 0.16 + text_width(s, FT, fontweight="bold")
+RB = 5.6 / 72                    # radius of a step badge (in)
 
 
-def chip(x, y, n, s, color):
-    """Step badge and name, centred on x."""
-    w = chip_width(s)
-    say(x - w / 2 + 0.16, y, s, INK, FT, ha="left", fontweight="bold")
-    badge(ax, x - w / 2 + 0.065, y, n, color, r_pt=4.7, fontsize=6.5)
-    return x - w / 2, x + w / 2
+def chip(x, n, s, color):
+    """Step badge with its name below, both centred on x."""
+    badge(ax, x, Y_BADGE, n, color, r_pt=5.6, fontsize=FS)
+    say(x, Y_NAME, s, INK, FT, va="center_baseline", fontweight="bold")
 
 
 def tag(x, y, s, color):
@@ -241,31 +241,32 @@ def tag(x, y, s, color):
     say(x, y, s, shade(color, 0.85), FM, ha="left")
 
 
-def mix(xc, yc, w=0.76, h=0.44, g=0.035):
-    """The mixed curriculum as a treemap: the population A fills half, random
-    and nominal a quarter each."""
+def mix(xc, yc, w=0.76, h=0.44, g=0.03):
+    """The mixed curriculum as a treemap: the population A fills the lower half,
+    random and nominal a quarter each above it. Returns the left edge and the
+    centre height of the population."""
     x0, y0 = xc - w / 2, yc - h / 2
-    subs = [((x0, xc - g / 2), (y0, y0 + h), ADV),
-            ((xc + g / 2, x0 + w), (y0 + h / 2 + g / 2, y0 + h), ROBUST),
-            ((xc + g / 2, x0 + w), (y0, y0 + h / 2 - g / 2), NOMINAL)]
+    subs = [((x0, x0 + w), (y0, yc - g / 2), ADV),
+            ((x0, xc - g / 2), (yc + g / 2, y0 + h), ROBUST),
+            ((xc + g / 2, x0 + w), (yc + g / 2, y0 + h), NOMINAL)]
     for (a, b), (c, d), col in subs:
         ax.add_patch(FancyBboxPatch((a, c), b - a, d - c,
                                     boxstyle="round,pad=0,rounding_size=0.035",
                                     fc=tint(col, 0.1), ec=tint(col, 0.6), lw=0.7,
                                     zorder=1))
     (a, b), (c, d), _ = subs[0]
-    say((a + b) / 2, d - 0.035, r"$\mathcal{A}$  50%", shade(ADV, 0.8), FS,
-        va="top", fontweight="bold")
     # Room on the left of the pool for the arrow that adds the new adversaries.
-    pool((a + b) / 2 + 0.025, (c + d) / 2 - 0.05, r=0.031)
+    pool(a + 0.235, (c + d) / 2, r=0.031)
+    say(b - 0.04, (c + d) / 2, r"$\mathcal{A}$ 50%", shade(ADV, 0.8), FS,
+        ha="right", va="center_baseline", fontweight="bold")
     for k, ((a, b), (c, d), col) in enumerate(subs[1:]):
         if k == 0:
-            bell(a + 0.068, (c + d) / 2, color=col, w=0.09, h=0.07)
+            bell(a + 0.078, (c + d) / 2, color=col, w=0.09, h=0.085)
         else:
-            flat(a + 0.068, (c + d) / 2, color=col, w=0.09)
-        say(b - 0.025, (c + d) / 2, "25%", shade(col, 0.8), FS,
-            ha="right", fontweight="bold")
-    return x0
+            flat(a + 0.078, (c + d) / 2, color=col, w=0.09)
+        say(b - 0.03, (c + d) / 2, "25%", shade(col, 0.8), FS,
+            ha="right", va="center_baseline", fontweight="bold")
+    return x0, (subs[0][1][0] + subs[0][1][1]) / 2
 
 
 def panel(xc, yc, w=0.76, h=0.44, g=0.035):
@@ -283,35 +284,41 @@ def panel(xc, yc, w=0.76, h=0.44, g=0.035):
         yc_ = c + hh / 2
         if k == 0:
             for j in range(3):
-                token(x0 + 0.07 + 0.065 * j, yc_, r=0.028, fc=HARD[4 - j])
+                token(x0 + 0.065 + 0.07 * j, yc_, r=0.03, fc=HARD[4 - j])
         elif k == 1:
             bell(x0 + 0.135, yc_, color=col, w=0.16, h=0.075)
         else:
             flat(x0 + 0.135, yc_, color=col, w=0.16)
-        say(x0 + 0.265, yc_, s, shade(col, 0.8), FS, ha="left", fontweight="bold")
+        say(x0 + 0.275, yc_, s, shade(col, 0.8), FS, ha="left", va="center_baseline",
+            fontweight="bold")
 
 
-# Grid (in). Margin, gap between the panels and gap between the cards.
-M, GUT, G = 0.04, 0.10, 0.07
-C0, CW = M + 0.22, 0.78
+# Grid (in). Margin and gap between the panels.
+M, GUT = 0.03, 0.07
+GW, G = 0.04, 0.04                                # gap between cards: warm-up, league
+C0, CW = M + 0.195, 0.77
 XW = [C0 + CW * (k + 0.5) for k in range(4)]      # warm-up columns
-WX = (M, C0 + 4 * CW + 0.05)                      # warm-up panel
+WX = (M, C0 + 4 * CW - GW + 0.05)                 # warm-up panel
 LX = (WX[1] + GUT, W - M)                         # league panel
-LW = 0.86                                         # league cards
+LW, LW7 = 0.975, 0.89                             # league cards: attack and defend, compare
 x5 = LX[0] + 0.05 + LW / 2
-x6, x7 = x5 + LW + G, x5 + 2 * (LW + G)           # attack, defend, compare
-xe = (x7 + LW / 2 + LX[1]) / 2                    # exit
-PY = (0.32, H - M)                                # both panels
-KY = (M, 0.25)                                    # key strip
-# Step chips, under a header for the titles and the sketch.
-Y_CHIP = PY[1] - 0.54
-Y_TITLE = (Y_CHIP + 0.065 + PY[1]) / 2
-CT, CB = Y_CHIP - 0.43, PY[0] + 0.08              # step cards
+x6 = x5 + LW + G                                  # attack, defend, compare
+x7 = x6 + LW / 2 + G + LW7 / 2
+xe = (x7 + LW7 / 2 + LX[1]) / 2                   # exit
+KY = (M, M + 0.40)                                # key strip, two rows
+PY = (KY[1] + 0.06, H - M)                        # both panels
+Y_TITLE = PY[1] - 0.24
+Y_BADGE = PY[1] - 0.58                            # step numbers, joined by arrows
+Y_NAME = Y_BADGE - 0.18                           # step names
+CT = Y_NAME - 0.53                                # top of the step cards
 YG = CT - 0.32                                    # ground line of every lander
 YLN = YG - 0.045                                  # lander names
-YD = YLN - 0.62                                   # centre of the disturbances
-YDN = YD - 0.27                                   # disturbance names
-YSEP = (YLN - 0.27 + YD + 0.22) / 2               # between the rows
+SUB = 0.255                                       # top of a name to the baseline of the line below
+YSEP = YLN - SUB - 0.085                          # between the rows
+DH = 0.50                                         # height of the disturbance glyphs
+YD = YSEP - 0.07 - DH / 2                         # centre of the disturbances
+YDN = YD - DH / 2 - 0.07                          # disturbance names
+CB = PY[0] + 0.07                                 # bottom of the step cards
 
 box(*WX, *PY, INK, fc=tint(INK, 0.025), lw=0.8, r=0.08, ec=tint(INK, 0.35))
 box(*LX, *PY, LEAGUE, fc=tint(LEAGUE, 0.035), lw=0.8, r=0.08, ec=tint(LEAGUE, 0.45))
@@ -319,29 +326,26 @@ say(WX[0] + 0.12, Y_TITLE, "Warm-up: four hyperparameter sweeps", INK, FM,
     ha="left", fontweight="bold")
 say(LX[0] + 0.12, Y_TITLE, "League: one round", LEAGUE, FM,
     ha="left", fontweight="bold")
-for y, s in ((YG + 0.02, "Landing policy"), (YD, "Disturbance")):
-    say(WX[0] + 0.11, y, s, MUTED, FS, rotation=90, fontweight="bold")
+for y, s in (((CT + YSEP) / 2 + 0.05, "Landing policy"),
+             ((YSEP + CB) / 2 - 0.02, "Disturbance")):
+    say(WX[0] + 0.105, y, s, MUTED, FS, rotation=90, fontweight="bold")
 
 for x, c, t in zip(XW, (NOMINAL, ROBUST, ADV, LEAGUE),
                    ("top", "top", "bottom", "top")):
-    card(x, CW - G, c, t)
+    card(x, CW - GW, c, t)
 card(x5, LW, ADV, "bottom")
 card(x6, LW, LEAGUE, "top")
-card(x7, LW, INK)
+card(x7, LW7, INK)
 
 CHIPS = [("1", "Nominal", NOMINAL), ("2", "Stochastic", ROBUST),
          ("3", "Adversary", ADV), ("4", "Fine-tune", LEAGUE),
          ("5", "Attack", ADV), ("6", "Defend", LEAGUE), ("7", "Compare", INK)]
-# Warm-up chips: the outer ones centred on their cards, the inner ones spaced
-# with equal gaps between them.
-ws = [chip_width(s) for _, s, _ in CHIPS[:4]]
-gap = (XW[3] - ws[3] / 2 - XW[0] - ws[0] / 2 - ws[1] - ws[2]) / 3
-XCH = [XW[0], XW[0] + ws[0] / 2 + gap + ws[1] / 2]
-XCH += [XCH[1] + ws[1] / 2 + gap + ws[2] / 2, XW[3]]
-spans = [chip(x, Y_CHIP, n, s, c)
-         for (n, s, c), x in zip(CHIPS, XCH + [x5, x6, x7])]
-for (a0, a1), (b0, b1) in zip(spans[:-1], spans[1:]):
-    arrow((a1 + 0.025, Y_CHIP), (b0 - 0.025, Y_CHIP), MUTED, lw=0.7, ms=4.5)
+# Every chip is centred on its card, and arrows join the badges.
+XCH = XW + [x5, x6, x7]
+for (n, s, c), x in zip(CHIPS, XCH):
+    chip(x, n, s, c)
+for a, b in zip(XCH[:-1], XCH[1:]):
+    arrow((a + RB + 0.05, Y_BADGE), (b - RB - 0.05, Y_BADGE), MUTED, lw=0.7, ms=4.5)
 
 # Warm-up.
 for x, n, c, t in zip(XW, ("400", "100", "48", "24"), (NOMINAL, ROBUST, ADV, LEAGUE),
@@ -359,7 +363,7 @@ padlock(XW[2] + 0.2, YG + 0.15)
 name(XW[2], YLN, r"$\pi_S$", "frozen", FM)
 lander(XW[3], YG, ROBUST, light=True)
 tag(XW[3] + 0.13, YG + 0.2, r"$\theta_L$*", LEAGUE)
-name(XW[3], YLN, r"$\pi_S$", "fine-tuned copy", FM)
+name(XW[3], YLN, r"copy of $\pi_S$", "fine-tuned", FM)
 
 flat(XW[0], YD, w=0.3)
 name(XW[0], YDN, "nominal", "$s_0$")
@@ -384,15 +388,6 @@ top5 = lander(x5, YG, LEAGUE)
 crown(x5, top5 + 0.005)
 padlock(x5 + 0.2, YG + 0.15)
 name(x5, YLN, r"champion $\pi$", "round 1:", sym=r"$\pi_S$")
-# Centre of the new adversaries and of the pool.
-YJ = YD - 0.05
-STRATEGIES = (dict(), dict(fc=HARD[4]), dict(r=0.034),
-              dict(fc="white", ring=ATTACK, mark=ATTACK, lw=0.9))
-for j, kw in enumerate(STRATEGIES):
-    for i in range(2):
-        token(x5 - 0.165 + 0.11 * j, YJ + 0.055 - 0.11 * i, **{"r": 0.047, **kw})
-tag(x5 + 0.17, YJ + 0.17, r"$\theta_\alpha$*", ADV)
-name(x5, YDN, "new adversaries", r"4 strategies $\times$ 2")
 
 # 6 defend: the challenger, a copy of the champion, trains on the mixed
 # curriculum.
@@ -400,14 +395,26 @@ lander(x6, YG, LEAGUE, light=True)
 tag(x6 + 0.13, YG + 0.2, r"$\theta_L$*", LEAGUE)
 name(x6, YLN, r"challenger $\pi\prime$", "fine-tuned copy")
 arrow((x5 + 0.27, YA), (x6 - 0.19, YA), tint(LEAGUE, 0.5), **FLOW)
-xm0 = mix(x6, YD)
-# Into the pool, clear of the card.
-arrow((x5 + 0.235, YJ), (xm0 + 0.085, YJ), tint(ADV, 0.85), lw=1.1, ms=6)
-say(x5 + 0.32, YJ - 0.03, "add", shade(ADV, 0.85), FS, va="top")
+# YJ: centre of the pool and of the new adversaries.
+xm0, YJ = mix(x6, YD, w=LW - 0.08, h=DH)
 name(x6, YDN, "mixed curriculum", r"favors harder $\alpha$")
 
+# The new adversaries, left of the arrow that adds them.
+XJ = x5 - 0.15
+STRATEGIES = (dict(), dict(fc=HARD[4]), dict(r=0.034),
+              dict(fc="white", ring=ATTACK, mark=ATTACK, lw=0.9))
+for j, kw in enumerate(STRATEGIES):
+    for i in range(2):
+        token(XJ - 0.165 + 0.11 * j, YJ + 0.055 - 0.11 * i, **{"r": 0.047, **kw})
+tag(XJ + 0.13, YJ + 0.19, r"$\theta_\alpha$*", ADV)
+# Into the pool, clear of the card.
+arrow((XJ + 0.235, YJ), (xm0 + 0.075, YJ), tint(ADV, 0.85), lw=1.1, ms=6)
+say((XJ + 0.235 + xm0 + 0.075) / 2 - 0.02, YJ + 0.035, "add", shade(ADV, 0.85), FS,
+    va="baseline")
+name(x5, YDN, "new adversaries", r"4 strategies $\times$ 2")
+
 # 7 compare: the challenger against the champion on the same episodes.
-XC, XP = x7 - 0.2, x7 + 0.2
+XC, XP = x7 - 0.25, x7 + 0.25
 lander(XC, YG, LEAGUE, light=True, w=0.25)
 topp = lander(XP, YG, LEAGUE, w=0.25)
 crown(XP, topp + 0.005, s=0.08)
@@ -415,28 +422,32 @@ say(x7, YG + 0.07, "vs", MUTED, FT, fontstyle="italic")
 name(XC, YLN, r"$\pi\prime$", size=FM)
 name(XP, YLN, r"$\pi$", size=FM)
 arrow((x6 + 0.19, YA), (XC - 0.16, YA), tint(LEAGUE, 0.5), **FLOW)
-panel(x7, YD)
+panel(x7, YD, w=LW7 - 0.10, h=DH)
 name(x7, YDN, "evaluation", "same episodes")
 
 # Exit: the last champion.
 tope = lander(xe, YG, LEAGUE)
 crown(xe, tope + 0.005)
-name(xe, YLN, r"$\pi_L$", "last champion", FM)
+name(xe, YLN, r"$\pi_L$", "last", FM)
+say(xe, YLN - SUB - 0.15, "champion", MUTED, FS, va="baseline")
 
 # Decision: three outcomes leave one node, above the cards.
 DS = 0.055                                        # half diagonal of the node
-YN, YO = CT + 0.12, Y_CHIP - 0.15
-YT = YN + 0.025                                   # baseline of the outcomes
+YN, YO = CT + 0.11, Y_NAME - 0.11
+# Baselines of the outcomes, each next to its path.
+YT1, YT2 = YN + 0.18, YN + 0.045
 diamond(x7, YN)
 ax.plot([x7, x7], [CT, YN - DS], color=tint(INK, 0.6), lw=0.8, zorder=3)
 path([(x7, YN + DS), (x7, YO), (x5, YO), (x5, CT)], tint(LEAGUE, 0.65), lw=1.1, ms=6)
-say((x5 + x6) / 2, YT, r"$\pi\prime > \pi$: promote", LEAGUE, FS,
-    va="bottom", fontweight="bold")
+say(x5 + 0.07, YT1, r"$\pi\prime > \pi$: promote", LEAGUE, FS,
+    ha="left", va="baseline", fontweight="bold")
 path([(x7 - DS, YN), (x6, YN), (x6, CT)], tint(MUTED, 0.6), lw=0.8)
-say((x6 + x7) / 2, YT, r"$\pi\prime \leq \pi$: retry once", MUTED, FS, va="bottom")
+say(x7 - 0.08, YT2, r"$\pi\prime \leq \pi$: retry once", MUTED, FS,
+    ha="right", va="baseline")
 path([(x7 + DS, YN), (xe, YN), (xe, YG + 0.27)], tint(STOP, 0.7), lw=1.0)
-say((x7 + LX[1]) / 2, YT, r"$\approx$ for 2 rounds: stop", STOP, FS,
-    va="bottom", fontweight="bold")
+say(x7 + 0.09, YT1, r"$\approx$ for 2 rounds:", STOP, FS,
+    ha="left", va="baseline", fontweight="bold")
+say(x7 + 0.09, YT2, "stop", STOP, FS, ha="left", va="baseline", fontweight="bold")
 
 # The league round by round, a sketch: landing success over A, the mean as a
 # line and the worst case as the lower edge of its band. Each attack lowers
@@ -447,17 +458,17 @@ m_after = np.array([68, 81, 88, 91.5, 93.5, 94.5])
 m_before = np.r_[40, m_after[:-1] - [22, 14, 9, 6, 4]]
 w_after = np.array([45, 62, 72, 78, 81.5, 83])
 w_before = np.r_[12, w_after[:-1] - [24, 17, 12, 8, 5]]
-SX, SY = (LX[1] - 1.5, LX[1] - 0.1), (Y_CHIP + 0.11, PY[1] - 0.08)
+SX, SY = (LX[1] - 1.7, LX[1] - 0.1), (PY[1] - 0.44, PY[1] - 0.07)
 
 
 def sk(k, v):
     """Round boundary k (0 to 8) and success v (%) of the sketch, in inches."""
-    return SX[0] + (SX[1] - SX[0]) * (k + 0.3) / 8.6, SY[0] + (SY[1] - SY[0]) * v / 100
+    return SX[0] + (SX[1] - SX[0]) * (k + 0.3) / 8.9, SY[0] + (SY[1] - SY[0]) * v / 100
 
 
 ax.plot([SX[0], SX[0], SX[1]], [SY[1], SY[0], SY[0]],
         color=tint(INK, 0.45), lw=0.5, zorder=2, solid_joinstyle="miter")
-q0, q1 = sk(6, 0), sk(8.3, 100)
+q0, q1 = sk(6, 0), sk(8.6, 100)
 ax.add_patch(Rectangle(q0, q1[0] - q0[0], q1[1] - q0[1],
                        fc=tint(STOP, 0.12), ec="none", zorder=1))
 # Drops and rises of rounds 1-6, then the plateau.
@@ -483,35 +494,32 @@ ax.plot(*zip(sk(6, m_after[-1]), sk(8, m_after[-1])),
         color=STOP, lw=0.9, ls=(0, (1.5, 1.2)), zorder=3)
 ax.scatter(*zip(sk(7, m_after[-1]), sk(8, m_after[-1])),
            s=7, color="white", edgecolor=STOP, lw=0.7, marker="s", zorder=5)
-say(*sk(7.15, 30), "plateau", STOP, FS)
-say(SX[0] - 0.07, sum(SY) / 2, "landing\nsuccess", MUTED, FS, ha="right")
-say(*sk(3.5, 17), "round", MUTED, FS)
+say(*sk(7.3, 32), "plateau", STOP, FS)
+say(SX[0] - 0.07, sum(SY) / 2, "landing\nsuccess", MUTED, FS, ha="right", linespacing=1.0)
+say(*sk(3.6, 20), "round", MUTED, FS)
 
-# Key, glyphs and labels spread with equal gaps across the strip.
+# Key: two rows of four columns, the columns spread with equal gaps across the
+# strip.
 box(M, W - M, *KY, INK, fc="white", lw=0.6, r=0.05, ec=tint(INK, 0.3))
-YK = sum(KY) / 2
-items = [(lambda x: lander(x, YK - 0.065, LEAGUE, w=0.2), "landing policy"),
-         (lambda x: token(x, YK, r=0.045), "adversary policy"),
-         (lambda x: box(x - 0.07, x + 0.07, YK - 0.055, YK + 0.055, INK,
-                        fc=tint(INK, 0.1), lw=0.6, r=0.02, z=5, ec=tint(INK, 0.45)),
-          "trains"),
-         (lambda x: padlock(x, YK + 0.01), "frozen"),
-         (lambda x: crown(x, YK - 0.03, s=0.09), "champion"),
-         (lambda x: star(x, YK, r=0.045), r"best run of a sweep, its settings $\theta$*"),
-         (lambda x: diamond(x, YK, s=0.045), "decision"),
-         (lambda x: token(x, YK, r=0.045, ring=INK), r"first in $\mathcal{A}$:")]
-# From the centre of each glyph to the end of its label.
-ends = [0.12 + text_width(lab) for _, lab in items]
-ends[-1] += 0.03 + text_width(r"$\alpha_0$", FM)
-kx, kx1 = M + 0.15, W - M - 0.08
+YK1, YK2 = KY[1] - 0.115, KY[0] + 0.115
+items = [[(lambda x, y: lander(x, y - 0.065, LEAGUE, w=0.2), "landing policy"),
+          (lambda x, y: token(x, y, r=0.045), "adversary policy")],
+         [(lambda x, y: box(x - 0.07, x + 0.07, y - 0.055, y + 0.055, INK,
+                            fc=tint(INK, 0.1), lw=0.6, r=0.02, z=5, ec=tint(INK, 0.45)),
+           "trains"),
+          (lambda x, y: padlock(x, y + 0.01), "frozen")],
+         [(lambda x, y: crown(x, y - 0.03, s=0.09), "champion"),
+          (lambda x, y: diamond(x, y, s=0.045), "decision")],
+         [(lambda x, y: star(x, y, r=0.045), r"best run of a sweep, its settings $\theta$*"),
+          (lambda x, y: token(x, y, r=0.045, ring=INK), r"first in $\mathcal{A}$: $\alpha_0$")]]
+DXK = 0.15                                        # glyph centre to the start of its label
+# From the centre of the glyphs to the end of the longer label of each column.
+ends = [DXK + max(text_width(lab) for _, lab in col) for col in items]
+kx, kx1 = M + 0.17, W - M - 0.10
 step = (kx1 - kx - sum(ends)) / (len(items) - 1)
-for (draw, lab), e in zip(items, ends):
-    draw(kx)
-    t = say(kx + 0.12, YK, lab, INK, FS, ha="left")
+for col, e in zip(items, ends):
+    for (draw, lab), y in zip(col, (YK1, YK2)):
+        draw(kx, y)
+        say(kx + DXK, y, lab, INK, FS, ha="left", va="center_baseline")
     kx += e + step
-# The last label goes on with alpha_0 at the math size, on the same baseline.
-t.set_va("baseline")
-t.set_y(YK - 0.03)
-say(t.get_position()[0] + width(t) + 0.03, YK - 0.03, r"$\alpha_0$", INK, FM,
-    ha="left", va="baseline")
 save(fig, "fig_pipeline_lanes")

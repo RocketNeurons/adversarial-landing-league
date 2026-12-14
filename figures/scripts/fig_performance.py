@@ -40,13 +40,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
-from matplotlib.offsetbox import AnnotationBbox, HPacker, TextArea
+from matplotlib.offsetbox import AnnotationBbox
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import PercentFormatter
 
 from style import (ATTACK, ATTACK_DARK, DATA, FAINT, FM, FS, FULL, INK, LEAGUE,
-                   LS_NOMINAL, LS_RANDOM, MUTED, NOMINAL, ROBUST, Symbol, letter,
-                   rich, save, setup, tint)
+                   LS_NOMINAL, LS_RANDOM, MUTED, NOMINAL, ROBUST, letter, rich, save,
+                   setup, tint)
 
 setup()
 SEV = "0.5"
@@ -103,17 +103,19 @@ def measure(tag, key):
 # Layout in inches.
 W = FULL
 L_IN, R_IN = 0.62, 0.10
+XPAD = 0.82                   # x margin of a and b, room for the labels of the end points
 A_TOP, A_H = 0.08, 1.25       # panel a
-A_GAP = 0.38                  # under a: the names of the policies, shared with b
+A_GAP = 0.43                  # under a: the names of the policies, shared with b
 B_H = 2.15                    # panel b
-B_GAP = 0.42                  # under b: its legend and colour bar
-HEAD = 0.20                   # column titles
-ROW_H, ROW_GAP = 0.37, 0.30   # cell of c-g, space under it for ticks and label
+B_GAP = 0.47                  # under b: its legend and colour bar
+HEAD = 0.35                   # column titles, on two lines
+ROW_H, ROW_GAP = 0.37, 0.37   # cell of c-g, space under it for ticks and label
 NROW = 5
-COL_GAP = 0.22
+COL_GAP = 0.34                # room for the end tick labels of neighbouring cells
+R_GRID = 0.18                 # right margin of c-g, half of the last tick label
 H = (A_TOP + A_H + A_GAP + B_H + B_GAP + HEAD + NROW * ROW_H + (NROW - 1) * ROW_GAP
-     + 0.36)
-CW = (W - L_IN - R_IN - 2 * COL_GAP) / 3
+     + 0.34)
+CW = (W - L_IN - R_GRID - 2 * COL_GAP) / 3
 fig = plt.figure(figsize=(W, H))
 
 
@@ -152,14 +154,14 @@ for j, (cond, label, mk, ls, lw) in enumerate(CONDS):
                zorder=5, clip_on=False)
     if cond == f"pool{SEV}":
         for x, y in zip(xs[1:], ys[1:]):
-            ax.annotate(f"{100 * y:.0f}%", (x, y), xytext=(4, -3),
+            ax.annotate(f"{100 * y:.0f}%", (x, y), xytext=(3, -5.5),
                         textcoords="offset points", ha="left", va="top",
                         fontsize=FS, fontweight="bold", color=INK, zorder=4.5)
     if cond == f"random{SEV}":    # pi_0 under random disturbances
         ax.annotate(f"{100 * ys[0]:.0f}%", (xs[0], ys[0]), xytext=(-5, 0),
                     textcoords="offset points", ha="right", va="center",
                     fontsize=FS, fontweight="bold", color=INK)
-ax.set_xlim(-0.6, X[-1] + 0.6)
+ax.set_xlim(-XPAD, X[-1] + XPAD)
 ax.set_ylim(-0.03, 1.03)
 ax.set_yticks(np.linspace(0, 1, 6))
 ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
@@ -173,9 +175,10 @@ letter(ax, "a", -(L_IN - 0.10) / (W - L_IN - R_IN), 1.0)
 
 # Legend of a: conditions (marker shape, line style) and policies (colour), its
 # top left at (lx, ly).
-lx, ly = W - R_IN - 2.75, A_TOP + A_H - 0.52
+LEG_DY = 0.16                 # line spacing of the legend
+lx, ly = W - R_IN - 2.92, A_TOP + A_H - 0.62
 for k, (_, label, mk, ls, lw) in enumerate(CONDS):
-    y = ly + k * 0.135
+    y = ly + k * LEG_DY
     fig.add_artist(Line2D([lx / W, (lx + 0.26) / W], [(H - y) / H] * 2,
                           transform=fig.transFigure,
                           color=MUTED if k < 2 else INK, lw=lw, ls=ls))
@@ -184,15 +187,15 @@ for k, (_, label, mk, ls, lw) in enumerate(CONDS):
                           ms=3.9 if mk != "D" else 3.5,
                           mfc=FAINT, mec="white", mew=0.5))
     put(rich([label]), lx + 0.31, y)
-y = ly + 3 * 0.135
+y = ly + 3 * LEG_DY
 fig.add_artist(Rectangle((lx / W, (H - y - 0.04) / H), 0.26 / W, 0.08 / H,
                          transform=fig.transFigure, fc=tint(LEAGUE, 0.22), lw=0))
 put(rich(["range of four leagues"]), lx + 0.31, y)
-lx2 = lx + 1.42
+lx2 = lx + 1.74
 for k, (sym, word, c) in enumerate([(r"$\pi_0$", " nominal", NOMINAL),
                                     (r"$\pi_S$", " stochastic", ROBUST),
                                     (r"$\pi_L$", " league", LEAGUE)]):
-    y = ly + k * 0.135
+    y = ly + k * LEG_DY
     fig.add_artist(Rectangle((lx2 / W, (H - y - 0.035) / H), 0.11 / W, 0.07 / H,
                              transform=fig.transFigure, fc=c, lw=0))
     put(rich([sym, word]), lx2 + 0.16, y)
@@ -246,10 +249,10 @@ for k in range(len(rounds)):
     bx.add_patch(Rectangle((k + 1 - CELL_W / 2 - 0.03, min(rows) - 0.25), CELL_W + 0.06,
                            max(rows) - min(rows) + 1.5, fc="none", ec=INK, lw=0.9,
                            zorder=5, clip_on=False))
-    bx.text(0.5, (min(rows) + max(rows) + 1) / 2, f"round {k + 1}",
+    bx.text(0.42, (min(rows) + max(rows) + 1) / 2, f"round {k + 1}",
             ha="right", va="center", fontsize=FS, color=INK)
 bx.text(len(cp["defenders"]) + CELL_W / 2 + 0.06, ypos["alpha0"] + 0.5, r"$\alpha_0$",
-        ha="left", va="center", fontsize=6.0, color=ATTACK_DARK, clip_on=False)
+        ha="left", va="center", fontsize=FM, color=ATTACK_DARK, clip_on=False)
 bx.set_xlim(ax.get_xlim())
 bx.set_ylim(y - GROUP_GAP + 0.3, -0.3)
 bx.set_xticks([])
@@ -259,46 +262,58 @@ for sp in bx.spines.values():
     sp.set_visible(False)
 bx.set_ylabel("adversaries, by the round\nthat trained them", labelpad=14)
 letter(bx, "b", -(L_IN - 0.10) / (W - L_IN - R_IN), 1.0)
-# Legend of b under it, the outline from the left edge of the pi_S column.
-yl = A_TOP + A_H + A_GAP + B_H + 0.15
-x0 = L_IN + (W - L_IN - R_IN) * (1 - CELL_W / 2 + 0.6) / (len(LANDERS) - 1 + 1.2)
+# Legend of b under it, on two lines (yl, yl2) and as wide as the matrix: the
+# outline from the left edge of the pi_S column (x0), the colour bar up to the
+# right edge of the last column (x1).
+yl = A_TOP + A_H + A_GAP + B_H + 0.13
+yl2 = yl + 0.142
+
+
+def x_of(x):
+    """Position in inches of the x coordinate of panel b."""
+    return L_IN + (W - L_IN - R_IN) * (x + XPAD) / (len(LANDERS) - 1 + 2 * XPAD)
+
+
+x0, x1 = x_of(1 - CELL_W / 2), x_of(len(LANDERS) - 1 + CELL_W / 2)
+BAR_W = 1.50
 fig.add_artist(Rectangle((x0 / W, (H - yl - 0.045) / H), 0.16 / W, 0.09 / H,
                          transform=fig.transFigure, fc="none", ec=INK, lw=0.9))
-put(rich(["each policy against the adversaries trained against it"], MUTED), x0 + 0.22, yl)
-cax = add_axes(W - R_IN - 0.09 - 1.45, yl - 0.045, 1.45, 0.09)
+put(rich(["each policy against the"], MUTED), x0 + 0.22, yl)
+put(rich(["adversaries trained against it"], MUTED), x0 + 0.22, yl2)
+cax = add_axes(x1 - BAR_W, yl - 0.045, BAR_W, 0.09)
 cax.imshow(np.linspace(1, 0, 256)[None], aspect="auto", cmap=cmap, extent=(0, 1, 0, 1))
 cax.set_yticks([])
 cax.grid(False)
 cax.set_xticks([1 - scale(p) for p in (0.0, 0.9, 0.99, 0.999)])
 cax.set_xticklabels(["0%", "90%", "99%", "99.9%"])
-cax.tick_params(length=1.5, labelsize=5.8, pad=1.2)
+cax.tick_params(length=1.5, labelsize=FS, pad=1.2)
 for sp in cax.spines.values():
     sp.set_visible(False)
-put(rich(["success, mean of ", r"$s_4$", " and ", r"$s_8$"], MUTED),
-    W - R_IN - 0.09 - 1.45 - 0.08, yl, ha=1.0)
+put(rich(["success, mean"], MUTED), x1 - BAR_W - 0.24, yl, ha=1.0)
+put(rich(["of ", r"$s_4$", " and ", r"$s_8$"], MUTED), x1 - BAR_W - 0.24, yl2, ha=1.0)
 
 # c-g: densities
 COLS = [("nominal", "no disturbance"), (f"random{SEV}", "structured random"),
         (f"pool{SEV}", "adversary population")]
 TRIO = [("P0", NOMINAL), ("PS", ROBUST), ("L10", LEAGUE)]
 # Rows: key, x label, log axis, x range, ticks, tick labels, then the limit,
-# its line style and its label.
+# its line style, its label and the side of the line where the label goes.
 ROWS = [
-    ("dist", "distance from pad center (m)", True, (0.1, 5000),
+    ("dist", "distance from pad center, m", True, (0.1, 5000),
      [0.1, 1, 10, 100, 1000], ["0.1", "1", "10", "100", "1000"],
-     15.0, "dash", "15 m"),
-    ("v_contact", "speed at first contact (m/s)", False, (0.5, 2.0),
+     15.0, "dash", "15 m", "right"),
+    ("v_contact", "speed at first contact, m/s", False, (0.5, 2.0),
      [0.5, 1.0, 1.5, 2.0], ["0.5", "1", "1.5", "2"],
-     1.5, "dash", "1.5 m/s"),
-    ("tilt_contact", "tilt at first contact (deg)", False, (0, 25),
+     1.5, "dash", "1.5 m/s", "right"),
+    ("tilt_contact", "tilt at first contact, deg", False, (0, 25),
      [0, 5, 10, 15, 20, 25], None,
-     20.0, "dash", "20°"),
-    ("rate_contact", "body rate at first contact (rad/s)", False, (0, 0.5),
+     20.0, "dash", "20°", "left"),
+    ("rate_contact", "body rate at first contact, rad/s", False, (0, 0.5),
      [0, 0.1, 0.2, 0.3, 0.4, 0.5], None,
-     0.4, "dash", "0.4 rad/s"),
-    ("fuel", "extra propellant (%)", False, (-20, 20),
+     0.4, "dash", "0.4 rad/s", "left"),
+    ("fuel", "extra propellant, %", False, (-20, 20),
      [-20, -10, 0, 10, 20], ["−20", "−10", "0", "+10", "+20"],
-     0.0, "solid", None),
+     0.0, "solid", None, None),
 ]
 
 
@@ -315,17 +330,14 @@ def density(v, lo, hi, log):
 
 
 y0 = A_TOP + A_H + A_GAP + B_H + B_GAP
-# Column titles at 7.4 pt.
+# Column titles, with a note under the last one.
 for c, (cond, title) in enumerate(COLS):
-    parts = [TextArea(title, textprops=dict(fontsize=7.4, color=INK))]
+    xc = L_IN + c * (CW + COL_GAP) + CW / 2
+    put(rich([title]), xc, y0 + 0.08, ha=0.5)
     if cond.startswith("pool"):       # pi_0 has no curve in d-g of this column
-        parts += [TextArea("   (", textprops=dict(fontsize=FS, color=MUTED)),
-                  Symbol(r"$\pi_0$", textprops=dict(fontsize=FM, color=MUTED)),
-                  TextArea(" lands none)", textprops=dict(fontsize=FS, color=MUTED))]
-    put(HPacker(children=parts, align="baseline", pad=0, sep=0),
-        L_IN + c * (CW + COL_GAP) + CW / 2, y0 + HEAD / 2, ha=0.5)
+        put(rich(["(", r"$\pi_0$", " lands none)"], MUTED), xc, y0 + 0.235, ha=0.5)
 for r, (key, xlabel, log, (lo, hi), ticks, tlabels,
-        ref, refstyle, reflabel) in enumerate(ROWS):
+        ref, refstyle, reflabel, refside) in enumerate(ROWS):
     top = y0 + HEAD + r * (ROW_H + ROW_GAP)
     for c, (cond, _) in enumerate(COLS):
         cx = add_axes(L_IN + c * (CW + COL_GAP), top, CW, ROW_H)
@@ -359,13 +371,14 @@ for r, (key, xlabel, log, (lo, hi), ticks, tlabels,
         cx.set_yticks([])
         cx.grid(False)
         cx.spines["left"].set_visible(False)
-        cx.tick_params(axis="x", labelsize=FS)
+        cx.tick_params(axis="x", labelsize=FS, pad=2)
         if c == 1:
-            cx.set_xlabel(xlabel, labelpad=2)
+            cx.set_xlabel(xlabel, labelpad=1)
         if c == 0:
             letter(cx, "cdefg"[r], -(L_IN - 0.10) / CW, 1.0)
             if reflabel:              # the limit, once per row
-                cx.annotate(reflabel, (ref, ymax), xytext=(2.5, -1),
-                            textcoords="offset points", ha="left", va="top",
-                            fontsize=FS, color=MUTED)
+                right = refside == "right"
+                cx.annotate(reflabel, (ref, ymax), xytext=(3 if right else -3, -1),
+                            textcoords="offset points", ha="left" if right else "right",
+                            va="top", fontsize=FS, color=MUTED)
 save(fig, "fig_performance")

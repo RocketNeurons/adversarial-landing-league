@@ -3,9 +3,9 @@
 Success of pi_S under structured random disturbances and against alpha_0, and of
 the final league lander pi_L against its strongest adversary, the one with the
 lowest mean success over the levels (r07-attacker-midrange-s0). The band between
-the two pi_S curves is what random testing misses. The legend is drawn by hand
-above the axes, so that its symbols print at 8.6 pt and its words at 6.5 pt as
-in the other figures.
+the two pi_S curves is what random testing misses. The legend is drawn by hand,
+one entry per row above the axes, with its symbols and words at the smallest
+lettering of the paper.
 
 Data: results/league/final_round10.json, the final audit over three held-out
 cohorts.
@@ -44,9 +44,9 @@ ps_a0 = vs("robust", NAMES[0])
 league = {n: vs("league", n) for n in NAMES}
 pl_worst = league[min(league, key=lambda n: league[n].mean())]
 
-W, H = COL, 2.62
+W, H = COL, 2.85
 # Axes left, bottom, width and height (in), with the legend band above.
-AX = (0.52, 0.36, 2.78, 1.93)
+AX = (0.63, 0.42, 2.69, 1.74)
 fig = plt.figure(figsize=(W, H))
 ax = fig.add_axes([AX[0] / W, AX[1] / H, AX[2] / W, AX[3] / H])
 ax.fill_between(s, ps_a0, ps_rand, color=ATTACK, alpha=GAP_ALPHA, lw=0, zorder=1)
@@ -67,16 +67,16 @@ ax.spines["left"].set_bounds(0, 1)
 ax.set_xlabel("severity level")
 ax.set_ylabel("landing success")
 
-# Legend: two columns of two rows in the band above the axes, placed in inches.
+# Legend: one column of four rows in the band above the axes, placed in inches.
 # Handle length and gap from the handle to the words (in).
 HL, HG = 0.24, 0.05
-ROWS = (AX[1] + AX[3] + 0.21, AX[1] + AX[3] + 0.08)
-COLS = (AX[0] - 0.12, AX[0] + 1.30)
-for c, r, kind, pieces in ((0, 0, "rand", [r"$\pi_S$", ", structured random"]),
-                           (0, 1, "a0", [r"$\pi_S$", " vs. ", r"$\alpha_0$"]),
-                           (1, 0, "pl", [r"$\pi_L$", " vs. strongest adversary"]),
-                           (1, 1, "gap", ["missed by Monte Carlo testing"])):
-    x, y = COLS[c], ROWS[r]
+# Row centres, from the top.
+ROWS = [AX[1] + AX[3] + 0.10 + 0.155 * k for k in (3, 2, 1, 0)]
+for r, kind, pieces in ((0, "rand", [r"$\pi_S$", ", structured random"]),
+                        (1, "a0", [r"$\pi_S$", " vs. ", r"$\alpha_0$"]),
+                        (2, "pl", [r"$\pi_L$", " vs. strongest adversary"]),
+                        (3, "gap", ["missed by Monte Carlo testing"])):
+    x, y = AX[0], ROWS[r]
     if kind == "gap":
         fig.add_artist(Rectangle((x / W, (y - 0.04) / H), HL / W, 0.08 / H,
                                  transform=fig.transFigure, fc=ATTACK,

@@ -333,7 +333,7 @@ The environment writes one reward per step to `rewards[0]` and does not clamp it
 [-1, 1] per step (`reward_clamp = 1.0`; the native trainer always does), see 11.3.
 
 The values below are those used by every lander of the paper: the nominal lander's sweep winner, written in
-`configs/env_adversarial.ini` and in every job config (paper Table 5).
+`configs/env_adversarial.ini` and in every job config (paper Table 3).
 
 ### 11.1 Reference velocity field (`compute_vref`)
 

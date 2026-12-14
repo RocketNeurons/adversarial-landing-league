@@ -1,4 +1,4 @@
-"""Both sides of the league trained for longer (paper Sec. III.F, Fig. 8c and Table 8).
+"""Both sides of the league trained for longer (paper Sec. III.F, Fig. 8c and Table 6).
 
     LEAGUE_GPUS=0,1 python scripts/longer_training.py round
         One more round after the paper's league. Four adversaries train for 2e9 steps against
@@ -13,7 +13,7 @@
         Fresh adversaries from scratch against one lander, `steps:count` per budget, then the
         lander on the held-out cohorts against all of them. They take the seeds of the audit
         in order. `steps:count:first` skips the first ones: 1e9:2:2 trains two more after the
-        two of an audit, as in Table 8. For a lander of a repeated league
+        two of an audit, as in Table 6. For a lander of a repeated league
         give its training seed with --seed.
 
 Results: campaigns/<name>/result.json. A stopped run resumes with the same command.

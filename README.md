@@ -1,7 +1,7 @@
 # Robustify your neural landing policy
 
-This repository is the code of the paper *Robustifying Neural Policies for Propulsive Planetary
-Landing through Population-Based Adversarial Reinforcement Learning*, by M. Leiva-Vélez,
+This repository is the code of the paper *Robustifying Neural Policies for Planetary Landing
+through Population-Based Adversarial Reinforcement Learning*, by M. Leiva-Vélez,
 A. Scorsoglio, N. Gaston Rozado, H. Urrutxua, V. Rodríguez-Fernández and R. Furfaro.
 
 A neural policy lands a six-degree-of-freedom lunar lander. A growing population of learned
@@ -117,7 +117,7 @@ make figures     # 1 min: every figure of the paper from results/
 make paper-data  # 2 h on one GPU: the 92 evaluations behind the figures, from the released policies
 ```
 
-Held-out evaluation (Table 8 of the paper): success averaged over the severity levels s_0 to s_8.
+Held-out evaluation (Table 6 of the paper): success averaged over the severity levels s_0 to s_8.
 The fresh adversaries are the worst of four, trained with twice the budget of a league adversary.
 
 | Landing policy | Nominal | Miss, m | Random | alpha_0 | Hardest of population | Fresh adversaries |
@@ -231,7 +231,7 @@ at s_8 below 50%.
 
 ```bibtex
 @unpublished{leivavelez2026population,
-  title  = {Robustifying Neural Policies for Propulsive Planetary Landing through
+  title  = {Robustifying Neural Policies for Planetary Landing through
             Population-Based Adversarial Reinforcement Learning},
   author = {Leiva-V{\'e}lez, Miguel and Scorsoglio, Andrea and Gaston Rozado, Nicolas and
             Urrutxua, Hodei and Rodr{\'i}guez-Fern{\'a}ndez, V{\'i}ctor and Furfaro, Roberto},

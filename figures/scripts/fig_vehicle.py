@@ -17,7 +17,7 @@ from matplotlib.path import Path as MPath
 from PIL import Image
 
 import lander3d as L
-from style import FAINT, FIG, FULL, INK, MUTED, badge, save, setup
+from style import FAINT, FIG, FULL, INK, MIN_PT, MUTED, badge, save, setup
 
 setup()
 CELL = "#34425a"
@@ -47,7 +47,6 @@ fade = (np.minimum(fy, fx) ** 0.8)[..., None]
 crop = np.clip(crop.astype(np.float32) / 0.90, 0, 255)   # white point
 crop = (crop * fade + 255.0 * (1 - fade)).astype(np.uint8)
 fig = plt.figure(figsize=(FULL, 2.85))
-gs = fig.add_gridspec(1, 1, left=0.575, right=0.985, top=0.80, bottom=0.11)
 AH = 0.93
 aw = 2.85 * AH * crop.shape[1] / crop.shape[0] / FULL
 ax = fig.add_axes([0.0, 0.01, aw, AH])
@@ -57,14 +56,16 @@ ax.set_ylim(y0, y1)
 ax.set_axis_off()
 for c in "ABCD":
     u = P[f"corner_{c}"]
-    dx, dy = (-0.075, 0.03) if c == "C" else (0.0, 0.085)
-    badge(ax, u[0] + dx, u[1] + dy, c, INK, r_pt=4.6, fontsize=5.9)
-kw = dict(fontsize=6.3, color=INK, va="center", linespacing=1.3,
+    # C sits on the side face, clear of every arrow.
+    dx, dy = (0.050, -0.045) if c == "C" else (0.0, 0.095)
+    badge(ax, u[0] + dx, u[1] + dy, c, INK, r_pt=6.2, fontsize=MIN_PT)
+kw = dict(fontsize=MIN_PT, color=INK, va="center", linespacing=1.3,
           arrowprops=dict(arrowstyle="-", lw=0.5, color=MUTED, shrinkA=1.5, shrinkB=1.5))
-ax.annotate("16 RCS units, 440 N,\nfour per top corner", P["unit_5"],
-            xytext=(0.05, 0.86), ha="left", **kw)
-ax.annotate("body: 4 m cube,\n10 334 kg", P["body"],
-            xytext=(0.79, 0.62), ha="left", **kw)
+ax.annotate("16 RCS units, 440 N,\nfour per top corner",
+            (P["corner_B"][0] - 0.02, P["corner_B"][1] + 0.022),
+            xytext=(0.05, 0.875), ha="left", **kw)
+ax.annotate("body:\n4 m cube,\n10 334 kg", (P["body"][0] + 0.02, P["body"][1] - 0.075),
+            xytext=(0.74, 0.60), ha="left", **kw)
 ax.annotate("main engine, 27 kN,\ngimbal ±6° at 0.2°/s", P["engine"],
             xytext=(0.25, 0.12), ha="left", **kw)
 ax.annotate("4 legs on an\n8 m square", P["foot2"],
@@ -79,8 +80,8 @@ for i in range(16):
                                  color=INK if lateral else MUTED, lw=0.8,
                                  shrinkA=0, shrinkB=0, zorder=6))
 ax.scatter(*P["com"], s=8, color=INK, zorder=7)
-ax.text(P["com"][0] - 0.012, P["com"][1], "CM",
-        fontsize=6.0, color=INK, ha="right", va="center", zorder=7)
+ax.text(P["com"][0] - 0.017, P["com"][1], "CM",
+        fontsize=MIN_PT, color=INK, ha="right", va="center", zorder=7)
 o0 = np.array(P["axis_o"])
 # Body axes, drawn in a corner of the panel along their projected directions.
 o = np.array([x0 + 0.05, y0 + 0.11])
@@ -88,12 +89,12 @@ for nm in "xyz":
     q = o + (np.array(P[f"axis_{nm}"]) - o0) * 0.75
     ax.add_patch(FancyArrowPatch(o, q, arrowstyle="-|>", mutation_scale=5,
                                  color=MUTED, lw=0.7, shrinkA=0, shrinkB=0))
-    ax.text(*(o + 1.4 * (q - o)), f"${nm}_b$",
-            fontsize=6.0, color=MUTED, ha="center", va="center")
-fig.text(0.006, 0.955, "a", fontsize=9, fontweight="bold", va="baseline")
+    ax.text(*(o + 1.5 * (q - o)), f"${nm}_b$",
+            fontsize=MIN_PT, color=MUTED, ha="center", va="center")
+fig.text(0.006, 0.955, "a)", fontsize=9, fontweight="bold", va="baseline")
 
 # b: torque-authority map, one row per torque direction and one column per unit
-bx = fig.add_subplot(gs[0, 0])
+bx = fig.add_axes([0.530, 0.125, 0.465, 0.72])
 bx.grid(False)
 M = np.zeros((6, 16))
 for j, (_, pos, d) in enumerate(L.units):
@@ -115,28 +116,26 @@ for i in range(6):
             bx.scatter(gx(j), i, s=58, marker=ROUNDSQ, color=CELL, lw=0, zorder=3)
         else:
             bx.scatter(gx(j), i, s=2.2, color=FAINT, lw=0, zorder=2)
-    bx.text(gx(15) + 1.15, i, f"{int((M[i] > 0).sum())}",
-            fontsize=6.4, ha="center", va="center", color=INK)
-bx.text(gx(15) + 1.15, -1.05, "units",
-        fontsize=6.0, ha="center", va="center", color=MUTED)
+    bx.text(gx(15) + 1.4, i, f"{int((M[i] > 0).sum())}",
+            fontsize=MIN_PT, ha="center", va="center", color=INK)
+bx.text(gx(15) + 1.4, -1.05, "units",
+        fontsize=MIN_PT, ha="center", va="center", color=MUTED)
 for k, c in enumerate("ABCD"):
     xc = (gx(4 * k) + gx(4 * k + 3)) / 2
-    badge(bx, xc, -1.05, c, INK, r_pt=4.3, fontsize=5.6)
+    badge(bx, xc, -1.05, c, INK, r_pt=6.2, fontsize=MIN_PT)
     bx.plot([gx(4 * k) - 0.3, gx(4 * k + 3) + 0.3], [-0.62, -0.62], color=FAINT, lw=0.5)
 bx.set_xticks([gx(j) for j in range(16)])
-bx.set_xticklabels([f"${u[0][1:]}$" for u in L.units], fontsize=6.5)
+bx.set_xticklabels([f"${u[0][1:]}$" for u in L.units], fontsize=MIN_PT)
 bx.set_yticks(range(6))
 bx.set_yticklabels(["$+x$", "$-x$", "$+y$", "$-y$", "$+z$", "$-z$"])
 bx.set_ylabel("torque about body axis")
 bx.set_xlabel("RCS unit by corner (force direction)")
 bx.set_ylim(5.6, -1.55)
-bx.set_xlim(-0.75, gx(15) + 1.75)
+bx.set_xlim(-0.6, gx(15) + 2.35)
 for sp in bx.spines.values():
     sp.set_visible(False)
 bx.tick_params(length=0, pad=2)
-fig.text(0.505, 0.955, "b", fontsize=9, fontweight="bold", va="baseline")
-fig.text(0.527, 0.955, "Units serving each torque direction",
-         fontsize=7.5, fontweight="bold", va="baseline")
-fig.text(0.527, 0.905, "880 N·m per unit about each marked direction",
-         fontsize=6.2, color=MUTED, va="baseline")
+fig.text(0.466, 0.955, "b)", fontsize=9, fontweight="bold", va="baseline")
+fig.text(0.488, 0.955, "880 N·m per unit about each marked direction",
+         fontsize=MIN_PT, color=MUTED, va="baseline")
 save(fig, "fig_vehicle")

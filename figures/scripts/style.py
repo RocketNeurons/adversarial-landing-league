@@ -17,7 +17,12 @@ FIG = Path(__file__).resolve().parents[1]   # figures/, where the PDFs go
 DATA = FIG.parent / "results"               # the data behind every figure
 
 COL, FULL = 3.4, 7.0                        # AIAA column and page widths (in)
-# In-plot words and symbols (pt). Subscripts of the symbols print at 6.0 pt.
+# Smallest lettering (pt). A full-width figure is drawn 7.0 in wide and set
+# 6.5 in wide in the manuscript, so 8.65 pt here is 8 pt on the page, the
+# minimum that AIAA asks for. setup() raises every smaller size to it, so the
+# sizes below and in the scripts only matter where they are larger.
+MIN_PT = 8.65
+# In-plot words and symbols (pt), before the minimum.
 FS, FM = 6.5, 8.6
 
 INK, MUTED, FAINT, GRID, BG = "#1f2328", "#5f6673", "#9ca3af", "#e9ebef", "#ffffff"
@@ -40,9 +45,21 @@ LS_ATTACK, LS_RANDOM, LS_NOMINAL = "-", (0, (4, 2)), (0, (1, 1.6))
 MATH = MathTextParser("path")
 
 
+def min_lettering():
+    """Raise every font size below MIN_PT to it. Subscripts and superscripts
+    stay smaller, as mathtext scales them from the size of their symbol."""
+    props = font_manager.FontProperties
+    if getattr(props, "_floored", False):
+        return
+    size = props.get_size_in_points
+    props.get_size_in_points = lambda self: max(size(self), MIN_PT)
+    props._floored = True
+
+
 def setup():
     """Arial, the font of the paper, when it is installed, otherwise DejaVu
-    Sans, for text and mathematics."""
+    Sans, for text and mathematics, and the minimum lettering size."""
+    min_lettering()
     family = "DejaVu Sans"
     for d in (Path("/mnt/c/Windows/Fonts"), Path.home() / ".local/share/fonts"):
         for f in ("arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf"):
@@ -72,8 +89,9 @@ def save(fig, name):
 
 
 def letter(ax, s, x, y):
-    ax.text(x, y, s, transform=ax.transAxes, fontsize=9, fontweight="bold", va="top", ha="left",
-            color=INK)
+    """Panel label: a), b), c)."""
+    ax.text(x, y, s + ")", transform=ax.transAxes, fontsize=9, fontweight="bold", va="top",
+            ha="left", color=INK)
 
 
 def slev(s):

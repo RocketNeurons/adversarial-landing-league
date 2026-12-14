@@ -24,10 +24,10 @@ import itertools
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Arc, FancyArrowPatch, Polygon, Rectangle
-from matplotlib.transforms import offset_copy
+from matplotlib.transforms import ScaledTranslation, offset_copy
 
 import lander3d as L
-from style import (ATTACK_DARK, DATA, FAIL, FAINT, FS, FULL, GRID, INK, MUTED, WORK,
+from style import (ATTACK_DARK, DATA, FAIL, FAINT, FULL, GRID, INK, MIN_PT, MUTED, WORK,
                    badge, save, setup, slev)
 
 setup()
@@ -35,10 +35,20 @@ setup()
 COMP = ["#0B6E58", "#33AE8D", "#8CCDBA"]
 LANE = 10                     # 871 m, three outages, all five channels
 
-fig = plt.figure(figsize=(FULL, 3.3))
+H = 3.62                      # figure height (in)
+FS = MIN_PT                   # every label of this figure, except the panel letters
+fig = plt.figure(figsize=(FULL, H))
+TITLE_Y = 1 - 0.139 / H       # baseline of the panel titles
+
+
+def box(left, top_in, width, height_in):
+    """Axes rectangle from the left edge and width in figure fractions and the
+    top and height in inches."""
+    return [left, 1 - (top_in + height_in) / H, width, height_in / H]
+
 
 # a: the channels on the vehicle, everything the lander does not control in red
-ax = fig.add_axes([0.0, 0.0, 0.298, 0.93])
+ax = fig.add_axes([0.0, 0.0, 0.298, 1 - 0.23 / H])
 ax.set_aspect("equal")
 ax.axis("off")
 tilt = np.radians(11)
@@ -75,13 +85,13 @@ for a in range(3):
         (x0, y0) = L.S(centre)
         ax.plot([x0, cx], [y0, cy], color=MUTED, lw=0.6, ls=DOT, zorder=9)
 ax.scatter([cx], [cy], s=14, color=INK, zorder=12, lw=0)
-ax.text(cx - 0.3, cy + 0.3, "CM", fontsize=6.2, color=INK, ha="right", va="bottom", zorder=12,
+ax.text(cx - 0.3, cy + 0.3, "CM", fontsize=FS, color=INK, ha="right", va="bottom", zorder=12,
         bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
 # (1) external force, applied at the centre of mass.
 tip = (cx - 2.6, cy - 0.85)
 ax.add_patch(FancyArrowPatch((cx, cy), tip, arrowstyle="-|>", mutation_scale=8, color=FAIL, lw=1.5,
                              shrinkA=0, shrinkB=0, zorder=11))
-badge(ax, tip[0] - 0.7, tip[1] - 0.5, "1", FAIL)
+badge(ax, tip[0] - 0.7, tip[1] - 0.5, "1", FAIL, r_pt=5.6, fontsize=FS)
 # (2) body torque, its axis from the centre of mass up through the top face.
 tx, ty = L.S((0, 0, 4.6))
 ax.plot([cx, tx], [cy, ty + 0.75], color=FAIL, lw=0.7, ls=(0, (1.2, 1.6)), zorder=9)
@@ -90,7 +100,7 @@ a = np.radians(480)
 ax.add_patch(FancyArrowPatch((tx + 1.7 * np.cos(a - 0.25), ty + 0.525 * np.sin(a - 0.25)),
                              (tx + 1.7 * np.cos(a), ty + 0.525 * np.sin(a)), arrowstyle="-|>",
                              mutation_scale=7, color=FAIL, lw=1.2, shrinkA=0, shrinkB=0, zorder=10))
-badge(ax, tx + 2.3, ty + 0.3, "2", FAIL)
+badge(ax, tx + 2.3, ty + 0.3, "2", FAIL, r_pt=5.6, fontsize=FS)
 # (3) thrust loss: actual plume against the nominal plume outline.
 # (4) misalignment of the thrust axis.
 nx, ny = pts["nozzle"]
@@ -109,47 +119,61 @@ ang1 = np.degrees(np.arctan2(pl_end[1] - ny, pl_end[0] - nx))
 ax.add_patch(Arc((nx, ny), 6.4, 6.4, theta1=min(ang0, ang1), theta2=max(ang0, ang1), color=FAIL,
                  lw=0.9, zorder=9))
 mid = np.radians((ang0 + ang1) / 2)
-ax.text(nx + 3.65 * np.cos(mid), ny + 3.65 * np.sin(mid), "$\\delta$", fontsize=7, color=FAIL,
+ax.text(nx + 4.3 * np.cos(mid), ny + 4.3 * np.sin(mid), "$\\delta$", fontsize=FS, color=FAIL,
         ha="center", va="center", zorder=11)
-badge(ax, nx - 1.25, ny - 1.55, "3", FAIL)
-badge(ax, nx + 1.6, ny - 3.55, "4", FAIL)
+badge(ax, nx - 1.25, ny - 1.55, "3", FAIL, r_pt=5.6, fontsize=FS)
+badge(ax, nx + 1.6, ny - 3.55, "4", FAIL, r_pt=5.6, fontsize=FS)
 # (5) latched RCS outages: the red arrows.
 bxp, byp = pts["B"]
-badge(ax, bxp - 1.0, byp - 1.0, "5", FAIL)
-fig.text(0.006, 0.958, "a", fontsize=9, fontweight="bold", va="baseline")
-fig.text(0.028, 0.958, "Disturbance channels", fontsize=7.5, fontweight="bold", va="baseline")
+badge(ax, bxp - 1.0, byp - 1.0, "5", FAIL, r_pt=5.6, fontsize=FS)
+fig.text(0.006, TITLE_Y, "a)", fontsize=9, fontweight="bold", va="baseline")
+fig.text(0.028, TITLE_Y, "Disturbance channels", fontsize=FS, fontweight="bold", va="baseline")
 
 # b: one episode, every channel
 x = np.load(DATA / "traces/PS_random0.25.npz")["obs"][:, LANE]
 x = x[np.isfinite(x[:, 0])]
 t = np.arange(len(x)) * 0.1
 T = t[-1]
-gs = fig.add_gridspec(3, 2, left=0.352, right=0.672, top=0.815, bottom=0.115, hspace=0.95,
-                      wspace=0.42, height_ratios=[1, 1, 1.7])
+# Layout of the column, in inches from the top of the figure: two rows of small
+# panels and the RCS strip, each under its numbered heading. The headings start
+# at the left edge of the tick labels, under the panel letter.
+BX0, BX1, BGAP = 0.368, 0.684, 0.070   # left and right edge of the axes, gap between the columns
+BW = (BX1 - BX0 - BGAP) / 2
+ROW1, ROW2, ROWH = 0.69, 1.44, 0.47    # top of the two rows of small panels and their height
+UNIT = 0.134                           # height of one RCS row
+RCS_TOP = 2.37
 
 
-def head(a, n, text, dx=0.09):
-    badge(a, 0.0, 1.16, n, FAIL, r_pt=4.3, fontsize=5.6, transform=a.transAxes)
-    a.text(dx, 1.16, text, transform=a.transAxes, fontsize=6.6, va="center", ha="left", color=INK)
+def head(a, n, text):
+    tr = a.transAxes + ScaledTranslation(-0.29, 0.125, fig.dpi_scale_trans)
+    badge(a, 0.0, 1.0, n, FAIL, r_pt=5.6, fontsize=FS, transform=tr)
+    a.text(0.0, 1.0, text,
+           transform=a.transAxes + ScaledTranslation(-0.18, 0.125, fig.dpi_scale_trans),
+           fontsize=FS, va="center_baseline", ha="left", color=INK)
+
+
+def small(row, col):
+    return fig.add_axes(box(BX0 + col * (BW + BGAP), (ROW1, ROW2)[row], BW, ROWH))
 
 
 panels = []
-for col, n, text, cols in ((0, "1", "force (N)", slice(68, 71)),
-                           (1, "2", "torque (N·m)", slice(71, 74))):
-    a = fig.add_subplot(gs[0, col])
+for col, n, text, cols in ((0, "1", "force, N", slice(68, 71)),
+                           (1, "2", "torque, N·m", slice(71, 74))):
+    a = small(0, col)
     panels.append(a)
     y = x[:, cols] * 2500.0
     for k in range(3):
         a.plot(t, y[:, k], color=COMP[k], lw=1.0, zorder=3 - 0.1 * k)
     a.axhline(0, color=FAINT, lw=0.6, zorder=0)
     head(a, n, text)
-a = fig.add_subplot(gs[1, 0])
+    a.tick_params(labelbottom=False)   # the time axis is labelled on the row below
+a = small(1, 0)
 panels.append(a)
 a.plot(t, x[:, 74] * 20.0, color=COMP[0], lw=1.0)
 a.set_ylim(0, 5.5)
 a.set_yticks([0, 2, 4])
-head(a, "3", "thrust loss (%)")
-a = fig.add_subplot(gs[1, 1])
+head(a, "3", "thrust loss, %")
+a = small(1, 1)
 panels.append(a)
 mis = x[:, 75:77] * 5.0
 # Label above the higher line, below the other.
@@ -157,30 +181,33 @@ hi = mis[-1].argmax()
 for k, nm in enumerate(("pitch", "yaw")):
     a.plot(t, mis[:, k], color=COMP[k], lw=1.0)
     above = k == hi
-    a.annotate(nm, (T - 1.0, mis[-1, k]), xytext=(0, 1.8 if above else -1.8),
-               textcoords="offset points", fontsize=6.0, color=COMP[k],
+    a.annotate(nm, (T - 1.0, mis[-1, k]), xytext=(0, 1.5 if above else -2.0),
+               textcoords="offset points", fontsize=FS, color=COMP[k],
                va="bottom" if above else "top", ha="right", fontweight="bold")
 a.axhline(0, color=FAINT, lw=0.6, zorder=0)
-head(a, "4", "misalignment (deg)")
+head(a, "4", "misalignment, deg")
 span = max(0.55, float(np.abs(mis).max()) * 1.6)
-a.set_ylim(-span, span)
+a.set_ylim(-span, 1.25 * span)   # room for the label above the higher line
+a.set_yticks([-0.5, 0.0, 0.5])
 # (5) RCS health, one cell per unit and second: green working, red failed.
 # Working units between the lost ones fold into a dotted row.
-a = fig.add_subplot(gs[2, :])
-panels.append(a)
 alive = x[:, 40:56] > 0.5
 lost = sorted(j for j in range(16) if not alive[-1, j])
 show = sorted({0, 15, *lost})
+FOLD = 0.5                    # height of a dotted row, in rows
 rows, y = [], 0.0
 for k, j in enumerate(show):
     if k and j - show[k - 1] > 1:
-        rows.append((None, y))
-        y += 1.0
+        rows.append((None, y - 0.5 + FOLD / 2))
+        y += FOLD
     rows.append((j, y))
     y += 1.0
+RCS_H = (y + 0.1) * UNIT      # height of the RCS strip (in)
+a = fig.add_axes(box(BX0, RCS_TOP, BX1 - BX0, RCS_H))
+panels.append(a)
 for j, yy in rows:
     if j is None:
-        a.scatter([-2.6] * 3, [yy - 0.28, yy, yy + 0.28], s=1.2, color=MUTED, lw=0,
+        a.scatter([-3.4] * 3, [yy - 0.17, yy, yy + 0.17], s=1.2, color=MUTED, lw=0,
                   clip_on=False)
         for t0 in range(int(np.ceil(T))):
             a.scatter([t0 + 0.5], [yy], s=0.9, color=FAINT, lw=0)
@@ -188,26 +215,27 @@ for j, yy in rows:
     for t0 in range(int(np.ceil(T))):
         # Health at the end of second t0.
         ok = alive[min(int(round((t0 + 1) / 0.1)), len(t) - 1), j]
-        a.add_patch(Rectangle((t0 + 0.08, yy - 0.38), 0.84, 0.76, fc=WORK if ok else FAIL,
+        a.add_patch(Rectangle((t0 + 0.08, yy - 0.36), 0.84, 0.72, fc=WORK if ok else FAIL,
                               ec="none"))
-    a.text(-1.0, yy, L.units[j][0].replace("-", "−"), fontsize=5.6,
-           color=FAIL if j in lost else INK, ha="right", va="center")
+    a.text(-1.0, yy, L.units[j][0].replace("-", "−"), fontsize=FS,
+           color=FAIL if j in lost else INK, ha="right", va="center_baseline")
 a.set_yticks([])
-a.set_ylim(y - 0.4, -0.6)
+a.set_ylim(y - 0.45, -0.55)
 a.spines["left"].set_visible(False)
 a.grid(False)
-head(a, "5", "RCS units (green working, red failed)", dx=0.04)
+head(a, "5", "RCS units (green working, red failed)")
 for a in panels:
     a.set_xlim(0, T)
     a.set_xticks([0, 20, 40, 60])
-    a.tick_params(labelsize=6.4)
-panels[-1].set_xlabel("time (s)", fontsize=6.8, labelpad=1.5)
-fig.text(0.308, 0.958, "b", fontsize=9, fontweight="bold", va="baseline")
-fig.text(0.328, 0.958, "One structured random episode, $s_4$",
-         fontsize=7.5, fontweight="bold", va="baseline")
+    a.tick_params(labelsize=FS)
+panels[-1].set_xlabel("time, s", fontsize=FS, labelpad=1.5)
+fig.text(0.308, TITLE_Y, "b)", fontsize=9, fontweight="bold", va="baseline")
+fig.text(0.328, TITLE_Y, "One structured random episode, $s_4$",
+         fontsize=FS, fontweight="bold", va="baseline")
 fig.legend([plt.Line2D([], [], color=c, lw=1.4) for c in COMP], ["$x$", "$y$", "$z$"],
-           loc="upper right", bbox_to_anchor=(0.677, 0.935), ncol=3, frameon=False,
-           fontsize=6.4, handlelength=1.5, columnspacing=1.0, handletextpad=0.4)
+           loc="center right", bbox_to_anchor=(BX1, 1 - 0.36 / H), ncol=3, frameon=False,
+           fontsize=FS, handlelength=1.5, columnspacing=1.0, handletextpad=0.4, borderpad=0,
+           borderaxespad=0)
 
 
 # c: torque authority after the worst outages
@@ -232,11 +260,14 @@ final = np.array([min([INTACT] + [a for n, a in sets if n <= c and a >= 1.5 * 25
 bound = 2500.0 * sv
 SX = LV / (1.5 * 2500.0)   # the floor passes 1016 N·m here (s = 0.271)
 
-ax = fig.add_axes([0.778, 0.115, 0.212, 0.68])
+# The plot starts below the titles and ends level with the RCS strip of b.
+C_TOP = 0.80
+ax = fig.add_axes(box(0.790, C_TOP, 0.203, RCS_TOP + RCS_H - C_TOP))
 ax.plot(sv, final, color=INK, lw=1.7, drawstyle="steps-post", zorder=4, label="final rule")
 ax.plot(sv, per_axis, color=FAIL, lw=0.8, ls=(0, (3, 1.6)), drawstyle="steps-post", zorder=5,
         label="per-axis rule")
-ax.plot(sv, bound, color=ATTACK_DARK, lw=1.2, label="adversary's torque bound")
+# The longest entry takes two lines, so that the legend stays to the right of the first step.
+ax.plot(sv, bound, color=ATTACK_DARK, lw=1.2, label="adversary's\ntorque bound")
 ax.plot(sv, 1.5 * bound, color=ATTACK_DARK, lw=0.7, ls=(0, (2, 1.6)),
         label="floor, 1.5 × bound")
 ax.plot([SX], [LV], marker="o", ms=4.2, mfc="white", mec=ATTACK_DARK, mew=0.9, zorder=6,
@@ -247,23 +278,24 @@ ax.set_yticks([0, LV, 2 * LV, 3 * LV])
 ax.set_yticklabels(["0", "1016", "2032", "3048"])
 ax.set_xticks([j / 16 for j in range(9)])
 ax.set_xticklabels([slev(j / 16) for j in range(9)])
-ax.set_xlabel("severity level", fontsize=6.8)
-ax.set_ylabel("torque authority (N·m)", fontsize=6.8)
-ax.tick_params(labelsize=6.4)
-# Outages allowed at each severity, on top.
+ax.set_xlabel("severity level", fontsize=FS, labelpad=1.5)
+ax.set_ylabel("torque authority, N·m", fontsize=FS)
+ax.tick_params(labelsize=FS)
+# Outages allowed at each severity, on top, clear of the axis.
 edges = [0.0] + STEPS + [0.5]
 for k, (a, b) in enumerate(zip(edges, edges[1:])):
     if k:
         ax.axvline(a, color=GRID, lw=0.6, zorder=0)
-    ax.text((a + b) / 2, 3600, str(k),
+    ax.text((a + b) / 2, 3660, str(k),
             ha="center", va="center", fontsize=FS, color=MUTED, clip_on=False)
-ax.text(-0.012, 3600, "outages\nallowed", ha="right", va="center", fontsize=FS,
+ax.text(-0.012, 3660, "outages\nallowed", ha="right", va="center", fontsize=FS,
         color=MUTED, linespacing=1.05, clip_on=False,
-        transform=offset_copy(ax.transData, fig=fig, x=-3, units="points"))
+        transform=offset_copy(ax.transData, fig=fig, x=-7, units="points"))
+# The legend sits in the free corner above the final rule.
 ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.985), frameon=True, framealpha=0.9,
-          edgecolor="none", fontsize=FS - 0.5, handlelength=1.6, handletextpad=0.5,
-          labelspacing=0.3, borderpad=0.2)
-fig.text(0.703, 0.958, "c", fontsize=9, fontweight="bold", va="baseline")
-fig.text(0.723, 0.958, "Torque authority after outages",
-         fontsize=7.5, fontweight="bold", va="baseline")
+          edgecolor="none", fontsize=FS, handlelength=1.5, handletextpad=0.5,
+          labelspacing=0.3, borderpad=0.2, borderaxespad=0)
+fig.text(0.703, TITLE_Y, "c)", fontsize=9, fontweight="bold", va="baseline")
+fig.text(0.723, TITLE_Y, "Torque authority after outages",
+         fontsize=FS, fontweight="bold", va="baseline")
 save(fig, "fig_disturbance")

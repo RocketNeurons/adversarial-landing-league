@@ -6,11 +6,11 @@
 --records is the unpacked records.tar.gz of the release. Writes, as stored in results/:
     leagues/leagues.json           the paper's league and its four repeats: every adversary
                                    against the champion it attacked, success against the whole
-                                   population at s_8, audit (Table 8, Figs. 7a and 8a)
+                                   population at s_8, audit (Table 6, Figs. 7a and 8a)
     leagues/carry_over.json        adversaries against the landers of other leagues, as written
                                    by scripts/league_swap.py (Sec. IV.C)
     longer_training/summary.json   landers and adversaries trained for longer (Fig. 8c)
-    league/fresh_adversaries.json  four fresh adversaries per audit (Table 8)
+    league/fresh_adversaries.json  four fresh adversaries per audit (Table 6)
 Policies go by their file names in checkpoints/.
 """
 import argparse

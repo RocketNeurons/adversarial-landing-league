@@ -436,7 +436,7 @@ python scripts/league_swap.py                         # do attacks carry over? n
 ```
 
 `attack` uses the seeds of the audit in order, so `1e9:2:2` adds a third and a fourth fresh
-adversary to the two of an audit, as in Table 8. For the final lander of a
+adversary to the two of an audit, as in Table 6. For the final lander of a
 repeated league, pass its training seed with `--seed`.
 
 In Fig. 8c, the lander with 4.8 billion steps is the one `round` trains, and the lander with
@@ -562,9 +562,9 @@ The tables and figures of the paper are drawn from `results/`:
 | Paper | Data in `results/` | Recomputed by |
 |---|---|---|
 | Secs. IV.A and IV.B (pi_0, pi_S, alpha_0) | `foundation/stage-*.json` | `make foundation` |
-| Table 8, Figs. 5 and 6 | `league/final_round8.json`, `final_round10.json`, `league_progress.json` | `make league`, `make league-extension` |
-| Table 8, fresh adversaries. Fig. 8c | `league/fresh_adversaries.json`, `longer_training/summary.json` | `scripts/longer_training.py` |
-| Table 8, repeated leagues. Fig. 7a, band. Fig. 8a | `leagues/leagues.json` | `scripts/repeat_league.py` |
+| Table 6, Figs. 5 and 6 | `league/final_round8.json`, `final_round10.json`, `league_progress.json` | `make league`, `make league-extension` |
+| Table 6, fresh adversaries. Fig. 8c | `league/fresh_adversaries.json`, `longer_training/summary.json` | `scripts/longer_training.py` |
+| Table 6, repeated leagues. Fig. 7a, band. Fig. 8a | `leagues/leagues.json` | `scripts/repeat_league.py` |
 | Sec. IV.C, attacks that carry over to other leagues | `leagues/carry_over.json` | `scripts/league_swap.py` |
 | Fig. 7 | `landing/`, `landing_full_population/` | `make paper-data` |
 | Figs. 2, 3 and 9 | `traces/` | `make paper-data` |

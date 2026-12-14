@@ -34,11 +34,11 @@ setup()
 TR = DATA / "traces"
 SEV = 0.5
 # Trace, title, the policy that flies and the colour of the episodes.
-SOURCES = [("PS_random0.5", "Structured random laws", r"against $\pi_S$", ROBUST),
-           ("PS_alpha0.5", r"First adversary, $\alpha_0$", r"against $\pi_S$", ATTACK),
-           ("L10_gfresh30.5", "Late adversary", r"against $\pi_L$", ATTACK_DARK)]
+SOURCES = [("PS_random0.5", "Structured random laws", r"$\pi_S$", ROBUST),
+           ("PS_alpha0.5", r"First adversary, $\alpha_0$", r"$\pi_S$", ATTACK),
+           ("L10_gfresh30.5", "Late adversary", r"$\pi_L$", ATTACK_DARK)]
 TMAX, NLINES = 80.0, 64          # time axis (s), episodes drawn as thin lines
-FS = 6.4                         # labels of this figure (pt)
+FS = 8.65                        # lettering of this figure (pt), 8 pt on the page
 
 
 def load(tag):
@@ -65,7 +65,7 @@ RUNS = [load(tag) for tag, _, _, _ in SOURCES]
 W, H = FULL, 7.86
 fig = plt.figure(figsize=(W, H))
 # Left edge of the columns, their width and the gap between them (in).
-X0, CW, GAP = 0.50, 1.86, 0.34
+X0, CW, GAP = 0.50, 1.82, 0.40
 XB = 0.10                        # left edge of the block titles
 # Axes over the whole figure, for the badges of the rows.
 OV = fig.add_axes([0, 0, 1, 1])
@@ -83,7 +83,7 @@ def axes(col, top, height):
 def block(top, title, note=""):
     """Title of a block of panels, top in inches below the top of the figure,
     and a note after it."""
-    t = fig.text(XB / W, 1 - top / H, title, fontsize=7.0, fontweight="bold", va="baseline",
+    t = fig.text(XB / W, 1 - top / H, title, fontsize=FS, fontweight="bold", va="baseline",
                  ha="left", color=INK)
     if note:
         fig.canvas.draw()
@@ -95,13 +95,12 @@ def block(top, title, note=""):
 # The sources and the vehicle under each
 for c, ((_, title, sub, _), r) in enumerate(zip(SOURCES, RUNS)):
     x = (X0 + c * (CW + GAP)) / W
-    fig.text(x, 1 - 0.15 / H, "abc"[c], fontsize=9, fontweight="bold", va="baseline")
-    fig.text(x + 0.026, 1 - 0.15 / H, title, fontsize=7.5, fontweight="bold", va="baseline")
-    fig.text(x + 0.026, 1 - 0.29 / H,
-             f"{sub}, which lands {100 * r['ok'].mean():.0f}% of the episodes",
+    fig.text(x, 1 - 0.15 / H, "abc"[c] + ")", fontsize=9, fontweight="bold", va="baseline")
+    fig.text(x + 0.026, 1 - 0.15 / H, title, fontsize=FS, fontweight="bold", va="baseline")
+    fig.text(x + 0.026, 1 - 0.31 / H, f"{sub} lands {100 * r['ok'].mean():.0f}% of the episodes",
              fontsize=FS, color=MUTED, va="baseline")
-block(0.50, "Mean disturbance on the vehicle")
-CARD_TOP, CARD_H = 0.50, 1.30
+block(0.54, "Mean disturbance on the vehicle")
+CARD_TOP, CARD_H = 0.52, 1.30
 for c, r in enumerate(RUNS):
     ax = axes(c, CARD_TOP, CARD_H)
     ax.set_aspect("equal")
@@ -148,42 +147,43 @@ for c, r in enumerate(RUNS):
         ax.add_patch(FancyArrowPatch(ring[-3], ring[-1], arrowstyle="-|>", mutation_scale=6,
                                      color=FAIL, lw=1.0, shrinkA=0, shrinkB=0, zorder=10))
         if c == 1:               # the marks are named once, in the middle column
-            ax.text(ex + 1.5, ey + 0.1, "body torque", fontsize=5.8, color=FAIL, ha="left",
+            ax.text(ex + 1.5, ey + 0.35, "body torque", fontsize=FS, color=FAIL, ha="left",
                     va="center")
             fx, fy = L.S(mean * 4.6)
-            ax.annotate("external force", (fx, fy), xytext=(fx + 2.3, fy - 1.7), fontsize=5.8,
-                        color=FAIL, ha="left", va="center", zorder=20,
+            ax.annotate("external\nforce", (fx, fy), xytext=(fx + 2.3, fy - 1.5), fontsize=FS,
+                        color=FAIL, ha="left", va="center", linespacing=1.0, zorder=20,
                         arrowprops=dict(arrowstyle="-", color=FAIL, lw=0.5, shrinkA=1,
                                         shrinkB=2))
             px, py = L.S((-2.3, -2.3, 2))
-            ax.text(px - 1.3, py + 0.9, "failed RCS units", fontsize=5.8, color=FAIL,
-                    ha="right", va="center")
+            ax.text(px - 1.3, py + 0.9, "failed\nRCS units", fontsize=FS, color=FAIL,
+                    ha="right", va="center", linespacing=1.0)
 
 # The five channels against time
 # Rows: channel number, title, value per step and lane, signed axis.
-ROWS = [("1", "External force, magnitude (% of its bound)",
+ROWS = [("1", "External force magnitude, % of its bound",
          lambda r: np.linalg.norm(r["F"], axis=-1), False),
-        ("1", "External force, vertical part (% of its bound, positive up)",
+        ("1", "External force, vertical part, % of its bound, positive up",
          lambda r: r["F"][..., 2], True),
-        ("2", "Body torque, magnitude (% of its bound)",
+        ("2", "Body torque magnitude, % of its bound",
          lambda r: np.linalg.norm(r["tau"], axis=-1), False),
-        ("3", "Thrust loss (% of its bound)", lambda r: r["loss"], False),
-        ("4", "Thrust misalignment (% of its bound)",
+        ("3", "Thrust loss, % of its bound", lambda r: r["loss"], False),
+        ("4", "Thrust misalignment, % of its bound",
          lambda r: np.linalg.norm(r["mis"], axis=-1) / np.sqrt(2), False),
         ("5", "RCS units failed, by corner A to D (white: in no episode, full red: in every "
               "episode)", None, False)]
 BLOCK2 = CARD_TOP + CARD_H + 0.20
 block(BLOCK2, "Disturbance channels in time",
       "64 episodes (thin lines) and the mean of all episodes (black)")
-# Row title, heights of the panels and room for the tick labels (in).
-HEAD, ROW_H, RCS_H, TICKS = 0.20, 0.36, 0.56, 0.115
+# Room for the row title above each panel and heights of the panels (in).
+HEAD, ROW_H, RCS_H = 0.26, 0.36, 0.56
+LABELS = 0.32                    # tick labels and axis label under the lowest panel
 cmap = LinearSegmentedColormap.from_list("fail", ["#FFFFFF", tint(FAIL, 0.35), FAIL])
 top = BLOCK2 + 0.06
 for i, (num, name, fn, signed) in enumerate(ROWS):
     height = RCS_H if fn is None else ROW_H
     top += HEAD
-    badge(OV, (X0 + 0.065) / W, 1 - (top - 0.075) / H, num, FAIL, r_pt=4.0, fontsize=5.4)
-    fig.text((X0 + 0.19) / W, 1 - (top - 0.075) / H, name, fontsize=FS, va="center", ha="left",
+    badge(OV, (X0 + 0.075) / W, 1 - (top - 0.115) / H, num, FAIL, r_pt=5.4, fontsize=FS)
+    fig.text((X0 + 0.21) / W, 1 - (top - 0.115) / H, name, fontsize=FS, va="center", ha="left",
              color=INK)
     for c, ((_, _, _, color), r) in enumerate(zip(SOURCES, RUNS)):
         ax = axes(c, top, height)
@@ -221,17 +221,19 @@ for i, (num, name, fn, signed) in enumerate(ROWS):
                 ax.axhline(0, color=FAINT, lw=0.6, zorder=1)
         ax.set_xlim(0, TMAX)
         ax.set_xticks([0, 20, 40, 60, 80])
-        ax.tick_params(labelsize=5.8, pad=1.5)
-        if i == len(ROWS) - 1:
-            ax.set_xlabel("time since the start of the episode (s)", fontsize=FS, labelpad=1.5)
-    top += height + TICKS
+        ax.tick_params(labelsize=FS, pad=1.5)
+        if i == len(ROWS) - 1:   # the six panels of a column share the time axis
+            ax.set_xlabel("time since episode start, s", fontsize=FS, labelpad=1.5)
+        else:
+            ax.tick_params(axis="x", labelbottom=False)
+    top += height
 
 # The outcome at first contact, the tilt drawn from 0.35 deg up
-BLOCK3 = top + 0.34
+BLOCK3 = top + LABELS + 0.20
 block(BLOCK3, "Outcome at first contact with the ground",
       "one mark per episode (shaded: within the success limits, crosses: failed landings)")
 for c, ((_, _, _, color), r) in enumerate(zip(SOURCES, RUNS)):
-    ax = axes(c, BLOCK3 + 0.12, 0.80)
+    ax = axes(c, BLOCK3 + 0.14, 0.80)
     ax.add_patch(Rectangle((0.3, 0.3), 1.5 - 0.3, 20 - 0.3, fc=tint(ROBUST, 0.10), ec="none",
                            zorder=0))
     ax.axvline(1.5, color=FAIL, lw=0.8, ls=(0, (3, 1.5)), zorder=1)
@@ -250,12 +252,13 @@ for c, ((_, _, _, color), r) in enumerate(zip(SOURCES, RUNS)):
     ax.set_yticks([1, 5, 20, 90])
     ax.set_yticklabels(["1", "5", "20", "90"])
     ax.minorticks_off()
-    ax.tick_params(labelsize=5.8, pad=1.5)
-    ax.set_xlabel("speed at first contact (m/s)", fontsize=FS, labelpad=1.5)
-    ax.set_ylabel("tilt (deg)", fontsize=FS, labelpad=1.5)
+    ax.tick_params(labelsize=FS, pad=1.5)
+    ax.set_xlabel("speed at first contact, m/s", fontsize=FS, labelpad=1.5)
+    if c == 0:
+        ax.set_ylabel("tilt, deg", fontsize=FS, labelpad=1.5)
     n = int((~ok).sum())
-    ax.text(0.98, 0.06, f"{n} of {len(ok)} landings fail" if n else "no landing fails",
-            transform=ax.transAxes, fontsize=5.8, color=FAIL if n else MUTED, ha="right",
+    ax.text(0.98, 0.06, f"{n} of {len(ok)} fail" if n else "no landing fails",
+            transform=ax.transAxes, fontsize=FS, color=FAIL if n else MUTED, ha="right",
             va="bottom", bbox=dict(boxstyle="square,pad=0.15", fc=BG, ec="none", alpha=0.85),
             zorder=6)
 save(fig, "fig_strategies")

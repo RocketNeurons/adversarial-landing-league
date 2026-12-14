@@ -34,11 +34,13 @@ from style import (ATTACK, ATTACK_DARK, BG, DATA, FS, FULL, INK, LEAGUE, LEAGUE_
                    MUTED, letter, save, setup, slev, tint, wilson)
 
 setup()
-W, H = FULL, 4.02
 # From the bottom (in): room under the tiles, the tiles, the upper panels and
 # the band of their legends.
-BOTTOM, TILES, UPPER, TOP = 0.50, 1.26, 1.36, 0.36
+BOTTOM, TILES, UPPER, TOP = 0.59, 1.26, 1.42, 0.55
+BETWEEN = 0.55                # from the tiles to the upper panels: their axis labels and air
+W, H = FULL, BOTTOM + TILES + BETWEEN + UPPER + TOP
 UP0 = H - TOP - UPPER         # bottom edge of the upper panels
+LETTER_Y = 1.0 + (TOP - 0.06) / UPPER     # letters of a and b, at the top of the legend band
 fig = plt.figure(figsize=(W, H))
 
 
@@ -47,44 +49,47 @@ def add_axes(x, w, y=BOTTOM, h=TILES):
 
 
 # a: adversaries that break their champion
-A_W = 2.75
-ax = add_axes(0.62, A_W, UP0, UPPER)
+A_X, A_W = 0.80, 2.80
+ax = add_axes(A_X, A_W, UP0, UPPER)
 # Only the leagues that ran their ten rounds.
 leagues = [league for league in
            json.loads((DATA / "leagues/leagues.json").read_text())["leagues"]
            if "final" in league]
 ROUNDS = [(1, 1, "1"), (2, 5, "2 to 5"), (6, 10, "6 to 10")]
-KINDS = [("scratch", "from scratch", ATTACK, -0.2), ("warm", "warm-started", ATTACK_DARK, 0.2)]
+KINDS = [("scratch", "from scratch", ATTACK, -0.22), ("warm", "warm-started", ATTACK_DARK, 0.22)]
 for strategy, label, color, dx in KINDS:
     for x, (first, last, _) in enumerate(ROUNDS):
         s8 = [a["s8"] for league in leagues for a in league["rounds"]
               if a["strategy"] == strategy and first <= a["round"] <= last]
         k, n = sum(s < 0.5 for s in s8), len(s8)
         lo, hi = wilson(k / n, n)
-        ax.bar(x + dx, k / n, width=0.36, color=color, lw=0, zorder=3,
+        ax.bar(x + dx, k / n, width=0.34, color=color, lw=0, zorder=3,
                label=label if x == 0 else None)
         ax.plot([x + dx, x + dx], [lo, hi], color=INK, lw=0.9, zorder=4,
                 solid_capstyle="butt")
-        ax.annotate(f"{k} of {n}", (x + dx, min(hi, 0.99)), xytext=(0, 2.5),
-                    textcoords="offset points", ha="center", va="bottom", fontsize=FS - 0.6,
+        # The counts sit above the intervals, a little outward so that neighbours
+        # of similar height stay apart.
+        ax.annotate(f"{k} of {n}", (x + dx, min(hi, 0.99)), xytext=(np.sign(dx) * 2.0, 2.5),
+                    textcoords="offset points", ha="center", va="bottom", fontsize=FS,
                     color=INK, bbox=dict(boxstyle="square,pad=0.1", fc=BG, ec="none"))
 ax.set_xticks(range(3))
 ax.set_xticklabels([label for _, _, label in ROUNDS])
-ax.set_xlim(-0.55, 2.55)
-ax.set_ylim(0, 1.12)
+ax.set_xlim(-0.52, 2.52)
+ax.set_ylim(0, 1.14)
 ax.spines["left"].set_bounds(0, 1)
 ax.set_yticks(np.linspace(0, 1, 6))
 ax.set_yticklabels([f"{v}%" for v in range(0, 101, 20)])
 ax.tick_params(axis="x", length=0)
 ax.set_xlabel("league round")
 ax.set_ylabel("adversaries that\nbreak the policy")
-ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=FS, frameon=False,
-          handlelength=1.2, columnspacing=1.2, handletextpad=0.5, borderaxespad=0.2)
-letter(ax, "a", -0.52 / A_W, 1.0 + 0.30 / UPPER)
+ax.legend(loc="center", bbox_to_anchor=(0.5, 1.0 + 0.5 * TOP / UPPER), ncol=2, fontsize=FS,
+          frameon=False, handlelength=1.2, columnspacing=1.4, handletextpad=0.5,
+          borderaxespad=0.0)
+letter(ax, "a", -(A_X - 0.08) / A_W, LETTER_Y)
 
 # b: two league adversaries that keep training
-B_X = 0.62 + A_W + 0.95
-B_W = W - B_X - 0.10
+B_X = A_X + A_W + 0.90
+B_W = W - B_X - 0.12
 bx = add_axes(B_X, B_W, UP0, UPPER)
 D = json.loads((DATA / "long_adversaries/summary.json").read_text())["results"]
 SEV = [("0.25", LEAGUE_RAMP[1]), ("0.375", LEAGUE_RAMP[3]), ("0.5", LEAGUE)]
@@ -98,13 +103,11 @@ for s, color in SEV:
 handles = ([Line2D([], [], color=c, lw=1.2, marker="o", ms=2.6) for _, c in SEV]
            + [Line2D([], [], color=MUTED, lw=1.2, ls=ls) for _, ls in LINES])
 labels = [slev(v) for v, _ in SEV] + ["warm-started, round 3", "from scratch, round 5"]
-# Legend filled by column: severities on the first row, adversaries on the
-# second.
-order = [0, 3, 1, 4, 2]
-bx.legend([handles[i] for i in order], [labels[i] for i in order],
-          loc="lower center", bbox_to_anchor=(0.45, 1.01), ncol=3, fontsize=FS,
-          frameon=False, handlelength=2.0, columnspacing=1.0, handletextpad=0.5,
-          labelspacing=0.3, borderaxespad=0.2)
+# Two columns above the panel: the levels on the left, the two adversaries on
+# the right.
+bx.legend(handles, labels, loc="center", bbox_to_anchor=(0.5, 1.0 + (0.5 * TOP - 0.02) / UPPER),
+          ncol=2, fontsize=FS, frameon=False, handlelength=2.0, columnspacing=1.6,
+          handletextpad=0.5, labelspacing=0.25, borderaxespad=0.0)
 bx.set_xlim(-0.04, 1.04)
 bx.set_ylim(-3, 104)
 bx.spines["left"].set_bounds(0, 100)
@@ -112,9 +115,9 @@ bx.set_yticks(np.arange(0, 101, 20))
 bx.set_yticklabels([f"{v}%" for v in range(0, 101, 20)])
 bx.set_xticks([0, 0.25, 0.5, 0.75, 1])
 bx.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"])
-bx.set_xlabel("further training of the adversary (billion steps)")
+bx.set_xlabel("further training of the adversary, billion steps")
 bx.set_ylabel(r"success of $\pi_L^{(6)}$")
-letter(bx, "b", -0.62 / B_W, 1.0 + 0.30 / UPPER)
+letter(bx, "b", -0.74 / B_W, LETTER_Y)
 
 # c: training of the policy against training of the adversary
 rows = [r for r in json.loads((DATA / "longer_training/summary.json").read_text())["rows"]
@@ -145,7 +148,7 @@ for steps, width, _, _ in BUDGETS:
     centers.append(x0 + width / 2)
     x0 += width + GAP
 cx.text((centers[1] - 2 + x0 - GAP) / 2, 3.48, "not run", ha="center", va="center",
-        fontsize=FS - 0.5, color=MUTED)
+        fontsize=FS, color=MUTED)
 cx.set_xlim(-0.03, x0 - GAP + 0.03)
 cx.set_ylim(0, len(POLICIES))
 cx.grid(False)
@@ -155,11 +158,11 @@ cx.tick_params(length=0)
 cx.set_xticks(centers)
 cx.set_xticklabels([b[2] for b in BUDGETS])
 for c, (_, _, _, name) in zip(centers, BUDGETS):
-    cx.annotate(name, (c, 0), xytext=(0, -12.5), textcoords="offset points",
-                ha="center", va="top", fontsize=FS - 0.5, color=MUTED)
+    cx.annotate(name, (c, 0), xytext=(0, -15.5), textcoords="offset points",
+                ha="center", va="top", fontsize=FS, color=MUTED)
 cx.set_yticks([3.48, 2.48, 1.48, 0.48])
 cx.set_yticklabels([name for _, name in POLICIES], fontsize=FS)
-cx.set_xlabel("training of each adversary (billion steps)", labelpad=10)
+cx.set_xlabel("training of each adversary, billion steps", labelpad=16.0)
 cx.set_ylabel("policy attacked", labelpad=4)
 letter(cx, "c", -(C_X - 0.10) / C_W, 1.0)
 save(fig, "fig_budget")
