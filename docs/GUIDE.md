@@ -517,9 +517,11 @@ python scripts/render_flight.py --lander checkpoints/pi_L_10.pt --opponent check
     --severity 0.5 --output landing.mp4
 ```
 
-It runs the three steps of `render/README.md`: record the flights with
-`tools/probes/probe_trace.py`, turn one into a trace with `render/obs_to_trace.py`, and
-render it with `render/build/hd_replay`. Do them by hand for a chosen camera or a 4K video.
+The video shows the flight in the laboratory view. `--moon` shows it on the Moon, and
+`--showcase` makes the video at the top of the README. The script runs the three steps of
+`render/README.md`: record the flights with `tools/probes/probe_trace.py`, turn one into a
+trace with `render/obs_to_trace.py`, and render it with `render/build/hd_replay`. Do them by
+hand for a chosen camera or a 4K video.
 
 ### 7.8 Try a new idea, end to end
 

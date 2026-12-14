@@ -2,8 +2,7 @@
 
 This repository is the code of the paper *Robustifying Neural Policies for Propulsive Planetary
 Landing through Population-Based Adversarial Reinforcement Learning*, by M. Leiva-Vélez,
-A. Scorsoglio, N. Gaston Rozado, H. Urrutxua, V. Rodríguez-Fernández and R. Furfaro (in
-preparation).
+A. Scorsoglio, N. Gaston Rozado, H. Urrutxua, V. Rodríguez-Fernández and R. Furfaro.
 
 A neural policy lands a six-degree-of-freedom lunar lander. A growing population of learned
 adversaries pushes the vehicle, degrades its engine and switches off its thrusters, within physical
@@ -13,10 +12,12 @@ but 39.7% of those in which a learned adversary chooses the disturbances within 
 After ten rounds of this league, the policy lands at least 91.9% of the episodes against each of
 the 85 adversaries trained against it.
 
-<p align="center"><img src="docs/media/landing.gif" width="100%" alt="The lander touching down under the league landing policy while an adversary pushes it and switches off thrusters"></p>
-<p align="center"><sub>The last seconds of a flight: the final league policy against the strongest
-adversary of the first audit at the highest severity. Cyan arrow: the force the adversary applies.
-Lavender arrow and arc: its torque. The whole flight from 870 m in 4K:
+<p align="center"><img src="docs/media/showcase.webp" width="100%" alt="256 landings in parallel in the laboratory view, then one of them from close while an adversary pushes it and switches off thrusters, then its last 100 m on the Moon"></p>
+<p align="center"><sub>256 landings of the final league policy against the strongest adversary of
+the first audit at the highest severity, in the cone they start in. Then one of them from close.
+Violet arrow: the force the adversary applies. Pale arrow and arc: its torque. Red: the thrusters
+it has switched off. The last 100 m are the same flight on the Moon.
+<code>scripts/render_flight.py --showcase</code> makes this video. A whole flight on the Moon in 4K:
 <a href="https://github.com/RocketNeurons/adversarial-landing-league/releases/download/v1.1/landing_piL_vs_fresh_adversary_s8_2160p.mp4">video</a> (278 MB).</sub></p>
 
 ## Run it yourself
@@ -101,6 +102,8 @@ python scripts/render_flight.py --lander checkpoints/pi_L_10.pt --opponent check
 | `--output` | the video file, or for `evaluate.py` a JSON with the metrics of every environment |
 | `--size W H`, `--fps`, `--speed` | frame size, frames per second and playback speed of the video |
 | `--flight N`, `--no-hud` | which of the flights to render (a typical landing by default), and a video without the display |
+| `--moon` | the flight on the Moon. Without it the video shows the laboratory: a dark floor with the pad, and a display with the landing policy in blue, the adversary in violet and what has failed in red, as in the figures of the paper |
+| `--showcase` | the video at the top: every flight in the cone they start in, then one from close, then its last 100 m on the Moon (`--moon-below M` changes the altitude) |
 
 `pi_S.pt` against `alpha_0.pt` at severity 0.5 shows what an adversary does to a policy that
 random testing calls safe. [render/README.md](render/README.md) has the other options of the

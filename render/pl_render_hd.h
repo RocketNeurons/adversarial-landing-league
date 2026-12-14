@@ -47,6 +47,7 @@ typedef struct {
     // main-engine misalignment (deg). has_ext = 0 when the env has no adversary.
     float ext_force[3], ext_torque[3], misalign_deg;
     int has_ext;
+    int rcs_failed[PL_NUM_RCS];        // thrusters switched off by an outage
 } PLDrawState;
 
 #define PLHD_MAX_DUST 6000
@@ -90,6 +91,19 @@ typedef struct {
     int prev_contact[PL_NUM_LEGS];
     Vector3 cam_target_smooth; int cam_init;
     float sun_az, sun_el; Vector3 sun_dir;
+    // Laboratory style (pl_render_lab.h). style: 0 Moon, 1 laboratory. A frame with 0 < fade < 1
+    // shows style and style_to blended.
+    int style, style_to, hud_lab; float fade;
+    Shader floor; int fl_sun, fl_view, fl_lvp, fl_smap, fl_texel, fl_marker, fl_elpos, fl_elcol;
+    int lit_sky, cp_flat;
+    Mesh m_floor, m_proxy; Font font_h, font_l; Vector3 lab_sun;
+    RenderTexture2D mix_a, mix_b;
+    float cone_z, cone_r;                           // the cone the flights start in
+    float lab_bound, lab_sev, lab_speed;            // disturbance bound (N, N m), severity, playback speed
+    float overview;                                 // 1: display of all flights, 0: of one flight
+    const float* swarm; int swarm_n, swarm_T, swarm_hero; float swarm_t;   // the other flights of the batch
+    int n_fly, n_land, n_fail;
+    const char* label_policy; const char* label_source;
 } PLHD;
 
 // ── Small helpers ───────────────────────────────────────────────────────────
@@ -314,6 +328,7 @@ static const char* PLHD_LIT_FS =
 "uniform vec4 colDiffuse; uniform vec3 sunDir; uniform vec3 sunColor; uniform vec3 viewPos;\n"
 "uniform vec4 matParams;   // metallic, roughness, crinkle, emissive\n"
 "uniform vec3 emissiveColor; uniform vec3 groundBounce; uniform vec3 engineLightPos; uniform vec3 engineLightColor;\n"
+"uniform vec3 skyAmbient;\n"
 PLHD_GLSL_COMMON
 "vec3 crinkle(vec3 p){ float e=0.02; float c=vn3(p);\n"
 "  return vec3(vn3(p+vec3(e,0,0))-c, vn3(p+vec3(0,e,0))-c, vn3(p+vec3(0,0,e))-c)/e; }\n"
@@ -334,15 +349,15 @@ PLHD_GLSL_COMMON
 "  vec3 kd = (1.0-F)*(1.0-metal);\n"
 "  float sh = shadowAt(fragPos, N, L);\n"
 "  vec3 col = (kd*base/3.14159 + spec) * sunColor * NdL * sh;\n"
-"  float up = N.z*0.5+0.5; vec3 amb = mix(groundBounce, vec3(0.0015), up);\n"
+"  float up = N.z*0.5+0.5; vec3 amb = mix(groundBounce, skyAmbient, up);\n"
 "  col += kd*base*amb;\n"
-"  vec3 R = reflect(-V,N); vec3 env = R.z < 0.0 ? groundBounce*2.2 : vec3(0.001);\n"
+"  vec3 R = reflect(-V,N); vec3 env = R.z < 0.0 ? groundBounce*2.2 : skyAmbient*0.67;\n"
 "  vec3 Fa = F0 + (1.0-F0)*pow(1.0-NdV,5.0)*(1.0-rough);\n"
 "  col += env*Fa*(1.0-0.6*rough);\n"
 "  vec3 el = engineLightPos - fragPos; float ed = length(el);\n"
 "  col += kd*base*engineLightColor*max(dot(N,el/ed),0.0)/(1.0+ed*ed*0.08);\n"
 "  col += matParams.w*emissiveColor*exp(-fragUV.y*3.0);\n"
-"  finalColor = vec4(col, 1.0);\n"
+"  finalColor = vec4(col, colDiffuse.a);\n"
 "}\n";
 
 // Terrain: procedural craters (normal detail + analytic rim shadows), regolith BRDF.
@@ -473,14 +488,15 @@ static const char* PLHD_COMPOSITE_FS =
 "#version 330\n"
 "in vec2 fragTexCoord; out vec4 finalColor;\n"
 "uniform sampler2D texture0; uniform sampler2D bloomTex; uniform float exposure; uniform float time; uniform vec2 res;\n"
+"uniform float flatTone;   // 1: keep the colors as drawn (laboratory style)\n"
 "vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }\n"
 "float h12(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\n"
 "void main(){\n"
 "  vec3 c = texture(texture0, fragTexCoord).rgb;\n"
 "  vec3 b = texture(bloomTex, fragTexCoord).rgb;\n"
 "  c = (c + b*0.55)*exposure;\n"
-"  c = aces(c);\n"
-"  vec2 q = fragTexCoord - 0.5; c *= 1.0 - 0.32*dot(q,q)*1.6;\n"
+"  c = flatTone > 0.5 ? clamp(c, 0.0, 1.0) : aces(c);\n"
+"  vec2 q = fragTexCoord - 0.5; c *= 1.0 - (flatTone > 0.5 ? 0.10 : 0.32)*dot(q,q)*1.6;\n"
 "  c = pow(c, vec3(1.0/2.2));\n"
 "  c += (h12(fragTexCoord*res + fract(time)*91.0) - 0.5)*0.012;\n"
 "  finalColor = vec4(c, 1.0);\n"
@@ -719,6 +735,8 @@ static Font plhd_font(const char** paths, int size) {
     return (Font){0};
 }
 
+static void plhd_lab_create(PLHD* hd, const PlanetaryLanding6DOF* env);   // pl_render_lab.h
+
 static PLHD* plhd_create(const PlanetaryLanding6DOF* env, int w, int h) {
     PLHD* hd = calloc(1, sizeof(PLHD));
     hd->w = w; hd->h = h;
@@ -751,6 +769,7 @@ static PLHD* plhd_create(const PlanetaryLanding6DOF* env, int w, int h) {
     hd->lit_mat = L_(hd->lit, "matParams"); hd->lit_emit = L_(hd->lit, "emissiveColor"); hd->lit_lvp = L_(hd->lit, "lightVP");
     hd->lit_smap = L_(hd->lit, "shadowMap"); hd->lit_texel = L_(hd->lit, "shadowTexel"); hd->lit_bounce = L_(hd->lit, "groundBounce");
     hd->lit_elpos = L_(hd->lit, "engineLightPos"); hd->lit_elcol = L_(hd->lit, "engineLightColor");
+    hd->lit_sky = L_(hd->lit, "skyAmbient"); hd->cp_flat = L_(hd->composite, "flatTone");
     hd->ter_sun = L_(hd->terrain, "sunDir"); hd->ter_suncol = L_(hd->terrain, "sunColor"); hd->ter_view = L_(hd->terrain, "viewPos");
     hd->ter_lvp = L_(hd->terrain, "lightVP"); hd->ter_smap = L_(hd->terrain, "shadowMap"); hd->ter_texel = L_(hd->terrain, "shadowTexel");
     hd->ter_elpos = L_(hd->terrain, "engineLightPos"); hd->ter_elcol = L_(hd->terrain, "engineLightColor");
@@ -778,6 +797,9 @@ static PLHD* plhd_create(const PlanetaryLanding6DOF* env, int w, int h) {
     plhd_build_stars(hd);
     plhd_build_lander(hd, env);
     plhd_build_terrain(hd);
+    const char* style = getenv("PL_RENDER_STYLE");
+    hd->style = hd->style_to = hd->hud_lab = style && strcmp(style, "lab") == 0;
+    plhd_lab_create(hd, env);
     const char* sans[] = {"resources/shared/Roboto-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", NULL};
     const char* mono[] = {"resources/shared/JetBrainsMono-Medium.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", NULL};
     const char* bold[] = {"resources/shared/JetBrainsMono-SemiBold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", NULL};
@@ -819,6 +841,7 @@ static void plhd_capture(const PlanetaryLanding6DOF* env, PLDrawState* s) {
     s->success_xy_tol = env->success_xy_tol; s->success_z_tol = env->success_z_tol; s->success_speed_tol = env->success_speed_tol;
     s->main_health = env->main_thrust_health_last; s->rcs_health = env->rcs_thrust_health_last;
     s->has_health = PL_HEALTH_OBS;
+    memset(s->rcs_failed, 0, sizeof(s->rcs_failed));
 #ifdef PL_ADVERSARIAL
     memcpy(s->ext_force, env->adv_force_world, sizeof(s->ext_force));
     memcpy(s->ext_torque, env->adv_torque_body, sizeof(s->ext_torque));
@@ -949,6 +972,21 @@ static void plhd_draw_lander_meshes(PLHD* hd, const PLDrawState* s, float side, 
         return;
     }
     Vector3 z3 = {0, 0, 0};
+    if (hd->style == 1) {   // laboratory: the plain metal of the paper's vehicle figure, blue feet
+        Vector3 hot = {1.0f, 0.55f, 0.25f};
+        plhd_set_lit(hd, (Color){226, 229, 234, 255}, 0.0f, 0.60f, 0.0f, 0, z3); DrawMesh(hd->m_gold, hd->mat, B);
+        plhd_set_lit(hd, (Color){205, 210, 218, 255}, 0.0f, 0.60f, 0.0f, 0, z3); DrawMesh(hd->m_kapton, hd->mat, B);
+        plhd_set_lit(hd, (Color){244, 245, 247, 255}, 0.0f, 0.55f, 0.0f, 0, z3); DrawMesh(hd->m_silver, hd->mat, B);
+        plhd_set_lit(hd, (Color){236, 239, 243, 255}, 0.0f, 0.60f, 0.0f, 0, z3); DrawMesh(hd->m_white, hd->mat, B);
+        plhd_set_lit(hd, (Color){38, 43, 52, 255}, 0.0f, 0.60f, 0.0f, 0, z3);    DrawMesh(hd->m_dark, hd->mat, B);
+        plhd_set_lit(hd, (Color){89, 97, 112, 255}, 0.2f, 0.50f, 0.0f, 0, z3);   DrawMesh(hd->m_strut, hd->mat, B);
+        plhd_set_lit(hd, (Color){125, 180, 255, 255}, 0.0f, 0.55f, 0.0f, 0, z3); DrawMesh(hd->m_pad, hd->mat, B);
+        plhd_set_lit(hd, (Color){62, 69, 82, 255}, 0.0f, 0.55f, 0.0f, 0, z3);    DrawMesh(hd->m_rcs, hd->mat, B);
+        plhd_set_lit(hd, (Color){24, 28, 36, 255}, 0.4f, 0.20f, 0.0f, 0, z3);    DrawMesh(hd->m_glass, hd->mat, B);
+        plhd_set_lit(hd, (Color){52, 57, 68, 255}, 0.3f, 0.50f, 0.0f, 0.6f * s->throttle, hot);
+        DrawMesh(hd->m_nozzle, hd->mat, NZ);
+        return;
+    }
     plhd_set_lit(hd, (Color){255, 196, 92, 255}, 0.85f, 0.30f, 1.0f, 0, z3); DrawMesh(hd->m_gold, hd->mat, B);
     plhd_set_lit(hd, (Color){48, 44, 40, 255}, 0.55f, 0.26f, 0.9f, 0, z3);    DrawMesh(hd->m_kapton, hd->mat, B);
     plhd_set_lit(hd, (Color){205, 208, 214, 255}, 0.85f, 0.32f, 0.2f, 0, z3); DrawMesh(hd->m_silver, hd->mat, B);
@@ -976,6 +1014,7 @@ static void plhd_draw_plumes(PLHD* hd, const PLDrawState* s, const PlanetaryLand
                                   MatrixMultiply(plhd_nozzle_local(s, geom->side), B));
         float I = 0.10f + 0.30f * th;
         Vector3 core = {1.0f, 0.78f, 0.55f}, tail = {0.35f, 0.42f, 0.95f};
+        if (hd->style == 1) { core = (Vector3){1.0f, 0.86f, 0.62f}; tail = (Vector3){1.0f, 0.50f, 0.20f}; I *= 1.4f; }
         SetShaderValue(hd->plume, hd->pl_int, &I, SHADER_UNIFORM_FLOAT);
         SetShaderValue(hd->plume, hd->pl_core, &core, SHADER_UNIFORM_VEC3);
         SetShaderValue(hd->plume, hd->pl_tail, &tail, SHADER_UNIFORM_VEC3);
@@ -990,6 +1029,7 @@ static void plhd_draw_plumes(PLHD* hd, const PLDrawState* s, const PlanetaryLand
     }
     // RCS: exhaust opposite to the thrust direction (rcs_dir is the force direction).
     Vector3 core = {0.95f, 0.97f, 1.0f}, tail = {0.55f, 0.65f, 1.0f};
+    if (hd->style == 1) { core = (Vector3){0.90f, 0.95f, 1.0f}; tail = (Vector3){0.49f, 0.71f, 1.0f}; }
     SetShaderValue(hd->plume, hd->pl_core, &core, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->plume, hd->pl_tail, &tail, SHADER_UNIFORM_VEC3);
     float I = 0.55f; SetShaderValue(hd->plume, hd->pl_int, &I, SHADER_UNIFORM_FLOAT);
@@ -1008,6 +1048,8 @@ static void plhd_draw_plumes(PLHD* hd, const PLDrawState* s, const PlanetaryLand
     EndBlendMode(); rlEnableDepthMask();
 }
 
+#include "pl_render_lab.h"
+
 // Disturbance glyphs (overlay, not occluded): cyan = applied force (world frame),
 // purple = applied torque axis (body torque rotated to world) + right-hand arc cue.
 static const Color PLHD_FORCE_C = {73, 221, 240, 255}, PLHD_TORQUE_C = {203, 161, 255, 255};
@@ -1024,14 +1066,16 @@ static void plhd_draw_pert(PLHD* hd, const PLDrawState* s) {
     Vector3 o = plhd_v3(s->r);
     rlDrawRenderBatchActive(); rlDisableDepthTest();
     BeginShaderMode(hd->sprite);
-    float g = 0.62f; SetShaderValue(hd->sprite, hd->sp_gain, &g, SHADER_UNIFORM_FLOAT);
+    float g = 0.62f; Color fc = PLHD_FORCE_C, tc = PLHD_TORQUE_C;
+    if (hd->hud_lab) { g = 1.0f; fc = lab_lin(LAB_ADV, 1.35f, 1.0f); tc = lab_lin(LAB_ADV2, 1.0f, 1.0f); }
+    SetShaderValue(hd->sprite, hd->sp_gain, &g, SHADER_UNIFORM_FLOAT);
     Vector3 F = plhd_v3(s->ext_force);
-    plhd_arrow(o, Vector3Add(o, Vector3Scale(F, hd->pert_m_per_N)), 0.17f, 1.6f, PLHD_FORCE_C);
+    plhd_arrow(o, Vector3Add(o, Vector3Scale(F, hd->pert_m_per_N)), 0.17f, 1.6f, fc);
     float tw[3]; pl_quat_rotate(s->quat, s->ext_torque, tw);
     Vector3 T = plhd_v3(tw); float tm = Vector3Length(T);
     if (tm > 1.0f) {
         Vector3 ax = Vector3Scale(T, 1.0f / tm);
-        plhd_arrow(o, Vector3Add(o, Vector3Scale(T, hd->pert_m_per_Nm)), 0.12f, 1.4f, PLHD_TORQUE_C);
+        plhd_arrow(o, Vector3Add(o, Vector3Scale(T, hd->pert_m_per_Nm)), 0.12f, 1.4f, tc);
         Vector3 ref = fabsf(ax.z) < 0.9f ? (Vector3){0, 0, 1} : (Vector3){0, 1, 0};
         Vector3 u = Vector3Normalize(Vector3CrossProduct(ax, ref)), v = Vector3CrossProduct(ax, u);
         float len = tm * hd->pert_m_per_Nm;
@@ -1040,11 +1084,11 @@ static void plhd_draw_pert(PLHD* hd, const PLDrawState* s) {
         for (int j = 0; j <= 30; j++) {
             float a = span * j / 30;
             last = Vector3Add(c, Vector3Add(Vector3Scale(u, rad * cosf(a)), Vector3Scale(v, rad * sinf(a))));
-            if (j) DrawCylinderEx(prev, last, 0.075f, 0.075f, 6, PLHD_TORQUE_C);
+            if (j) DrawCylinderEx(prev, last, 0.075f, 0.075f, 6, tc);
             prev = last;
         }
         Vector3 tan = Vector3Add(Vector3Scale(u, -sinf(span)), Vector3Scale(v, cosf(span)));
-        plhd_arrow(last, Vector3Add(last, Vector3Scale(tan, 1.1f)), 0.08f, 0.8f, PLHD_TORQUE_C);
+        plhd_arrow(last, Vector3Add(last, Vector3Scale(tan, 1.1f)), 0.08f, 0.8f, tc);
     }
     rlDrawRenderBatchActive();
     EndShaderMode(); rlEnableDepthTest();
@@ -1056,12 +1100,14 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
     Vector3 fwd = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
     plhd_cam_right = Vector3Normalize(Vector3CrossProduct(fwd, cam.up));
     plhd_cam_up = Vector3CrossProduct(plhd_cam_right, fwd);
+    int lab = hd->style == 1;
+    Vector3 sun = lab ? hd->lab_sun : hd->sun_dir;
     float sun_irr = 1.55f; Vector3 sunc = {sun_irr, sun_irr * 0.985f, sun_irr * 0.955f};
 
     // ── 1. Shadow map: orthographic sun camera around the lander.
     Vector3 lp = plhd_v3(s->r);
     Camera3D lc = {0};
-    lc.target = lp; lc.position = Vector3Add(lp, Vector3Scale(hd->sun_dir, 400.0f));
+    lc.target = lp; lc.position = Vector3Add(lp, Vector3Scale(sun, 400.0f));
     lc.up = (Vector3){0, 0, 1}; lc.fovy = 36.0f; lc.projection = CAMERA_ORTHOGRAPHIC;
     Matrix lightVP;
     rlEnableFramebuffer(hd->shadow_fbo);
@@ -1084,13 +1130,17 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
     float ei = s->throttle * 0.55f;
     Vector3 elcol = {ei, ei * 0.72f, ei * 0.48f};
     Vector3 bounce = {0.045f * sun_irr, 0.044f * sun_irr, 0.042f * sun_irr};
+    Vector3 sky = {0.0015f, 0.0015f, 0.0015f};
+    if (lab) { bounce = (Vector3){0.17f, 0.19f, 0.24f}; sky = (Vector3){0.26f, 0.28f, 0.33f}; elcol = (Vector3){ei, ei * 0.72f, ei * 0.44f}; }
     float mk[4] = {PL_PAD_RADIUS, 0, 0, hd->show_marker ? 1.0f : 0.0f};
     if (s->success_xy_tol > 0) mk[0] = s->success_xy_tol;
 
     // ── 2. Scene into the HDR target.
     BeginTextureMode(hd->scene);
-    ClearBackground((Color){0, 0, 0, 255});
+    ClearBackground(lab ? LAB_BG : (Color){0, 0, 0, 255});
     BeginMode3D(cam);
+    int slot = 10;
+    if (!lab) {
     // Stars and sun (behind everything; no depth writes).
     rlDisableDepthMask(); rlDisableDepthTest();
     BeginShaderMode(hd->sprite);
@@ -1109,7 +1159,7 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
     rlEnd(); rlDrawRenderBatchActive();
     g = 60.0f; SetShaderValue(hd->sprite, hd->sp_gain, &g, SHADER_UNIFORM_FLOAT);
     rlBegin(RL_QUADS);
-    Vector3 sp = Vector3Add(camp, Vector3Scale(hd->sun_dir, 15000));
+    Vector3 sp = Vector3Add(camp, Vector3Scale(sun, 15000));
     plhd_sprite(sp, 15000 * 0.0093f * 1.6f, (Color){255, 250, 240, 255});
     rlEnd(); rlDrawRenderBatchActive();
     g = 1.2f; SetShaderValue(hd->sprite, hd->sp_gain, &g, SHADER_UNIFORM_FLOAT);
@@ -1120,7 +1170,7 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
 
     // Terrain.
     rlEnableShader(hd->terrain.id);
-    SetShaderValue(hd->terrain, hd->ter_sun, &hd->sun_dir, SHADER_UNIFORM_VEC3);
+    SetShaderValue(hd->terrain, hd->ter_sun, &sun, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->terrain, hd->ter_suncol, &sunc, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->terrain, hd->ter_view, &camp, SHADER_UNIFORM_VEC3);
     SetShaderValueMatrix(hd->terrain, hd->ter_lvp, lightVP);
@@ -1129,15 +1179,30 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
     SetShaderValue(hd->terrain, hd->ter_elcol, &elcol, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->terrain, hd->ter_marker, mk, SHADER_UNIFORM_VEC4);
     SetShaderValue(hd->terrain, hd->ter_time, &hd->time, SHADER_UNIFORM_FLOAT);
-    int slot = 10;
     rlEnableShader(hd->terrain.id);
     rlActiveTextureSlot(slot); rlEnableTexture(hd->shadow_tex);
     rlSetUniform(hd->ter_smap, &slot, SHADER_UNIFORM_INT, 1);
     hd->mat.shader = hd->terrain; hd->mat.maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
     for (int i = 0; i < hd->n_terrain; i++) DrawMesh(hd->terrain_bands[i], hd->mat, MatrixIdentity());
+    } else {
+    // Laboratory floor.
+    rlEnableShader(hd->floor.id);
+    SetShaderValue(hd->floor, hd->fl_sun, &sun, SHADER_UNIFORM_VEC3);
+    SetShaderValue(hd->floor, hd->fl_view, &camp, SHADER_UNIFORM_VEC3);
+    SetShaderValueMatrix(hd->floor, hd->fl_lvp, lightVP);
+    SetShaderValue(hd->floor, hd->fl_texel, &texel, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(hd->floor, hd->fl_elpos, &elpos, SHADER_UNIFORM_VEC3);
+    SetShaderValue(hd->floor, hd->fl_elcol, &elcol, SHADER_UNIFORM_VEC3);
+    SetShaderValue(hd->floor, hd->fl_marker, mk, SHADER_UNIFORM_VEC4);
+    rlEnableShader(hd->floor.id);
+    rlActiveTextureSlot(slot); rlEnableTexture(hd->shadow_tex);
+    rlSetUniform(hd->fl_smap, &slot, SHADER_UNIFORM_INT, 1);
+    hd->mat.shader = hd->floor; hd->mat.maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
+    DrawMesh(hd->m_floor, hd->mat, MatrixIdentity());
+    }
 
     // Lander.
-    SetShaderValue(hd->lit, hd->lit_sun, &hd->sun_dir, SHADER_UNIFORM_VEC3);
+    SetShaderValue(hd->lit, hd->lit_sun, &sun, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->lit, hd->lit_suncol, &sunc, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->lit, hd->lit_view, &camp, SHADER_UNIFORM_VEC3);
     SetShaderValueMatrix(hd->lit, hd->lit_lvp, lightVP);
@@ -1145,11 +1210,14 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
     SetShaderValue(hd->lit, hd->lit_bounce, &bounce, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->lit, hd->lit_elpos, &elpos, SHADER_UNIFORM_VEC3);
     SetShaderValue(hd->lit, hd->lit_elcol, &elcol, SHADER_UNIFORM_VEC3);
+    SetShaderValue(hd->lit, hd->lit_sky, &sky, SHADER_UNIFORM_VEC3);
     rlEnableShader(hd->lit.id);
     rlActiveTextureSlot(slot); rlEnableTexture(hd->shadow_tex);
     rlSetUniform(hd->lit_smap, &slot, SHADER_UNIFORM_INT, 1);
     plhd_draw_lander_meshes(hd, s, geom->side, 0);
+    if (lab) plhd_lab_swarm(hd, cam);
     rlActiveTextureSlot(slot); rlDisableTexture(); rlActiveTextureSlot(0);
+    if (lab) plhd_lab_cone(hd, cam, 0.30f + 0.70f * hd->overview);
 
     // Diagnostics (legacy overlays), off by default.
     Vector3 pos = plhd_v3(s->r);
@@ -1167,7 +1235,7 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
     }
 
     // Dust: lit regolith, brighter when back-lit by the sun (forward scattering).
-    if (hd->n_dust) {
+    if (hd->n_dust && !lab) {
         rlDisableDepthMask();
         BeginShaderMode(hd->sprite);
         float dg = 1.0f; SetShaderValue(hd->sprite, hd->sp_gain, &dg, SHADER_UNIFORM_FLOAT);
@@ -1177,7 +1245,7 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
             PLDust* d = &hd->dust[i];
             Vector3 p = plhd_v3(d->p);
             Vector3 vdir = Vector3Normalize(Vector3Subtract(p, camp));
-            float fwdsc = powf(fmaxf(Vector3DotProduct(vdir, hd->sun_dir), 0), 6.0f);
+            float fwdsc = powf(fmaxf(Vector3DotProduct(vdir, sun), 0), 6.0f);
             float k = d->life / d->max_life;
             float a = (1.0f - k) * (1.0f - k) * 0.22f;
             float lum = 0.20f * d->shade * (1.0f + 3.5f * fwdsc);
@@ -1189,12 +1257,13 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
         rlEnableDepthMask();
     }
     plhd_draw_plumes(hd, s, geom, camp);
+    if (lab) plhd_lab_failed(hd, s, geom);
     plhd_draw_pert(hd, s);
-    if (hd->show_path && hd->trail_len > 1) {
+    if ((hd->show_path || lab) && hd->trail_len > 1) {
         // Flown trajectory as a camera-facing ribbon of constant on-screen width.
         rlDisableDepthMask(); BeginShaderMode(hd->sprite);
         float pg = 1.0f; SetShaderValue(hd->sprite, hd->sp_gain, &pg, SHADER_UNIFORM_FLOAT);
-        BeginBlendMode(BLEND_ADDITIVE);
+        BeginBlendMode(lab ? BLEND_ALPHA : BLEND_ADDITIVE);
         rlSetTexture(rlGetTextureIdDefault()); rlBegin(RL_QUADS);
         int start = (hd->trail_len < PLHD_TRAIL) ? 0 : (hd->trail_idx % PLHD_TRAIL);
         float px = 2.0f * tanf(cam.fovy * 0.5f * DEG2RAD) / hd->rt_h;
@@ -1208,6 +1277,7 @@ static void plhd_draw_scene(PLHD* hd, Camera3D cam, const PLDrawState* s, const 
             float wa = 2.2f * px * Vector3Distance(a, camp), wb = 2.2f * px * Vector3Distance(b, camp);
             float k = (float)i / hd->trail_len;
             Color c = {(unsigned char)(150 + 90 * k), (unsigned char)(200 + 30 * k), 255, (unsigned char)(70 + 150 * k)};
+            if (lab) c = lab_lin(LAB_POLICY, 1.0f, 0.25f + 0.55f * k);
             rlColor4ub(c.r, c.g, c.b, c.a);
             Vector3 a0 = Vector3Add(a, Vector3Scale(side, wa)), a1 = Vector3Subtract(a, Vector3Scale(side, wa));
             Vector3 b0 = Vector3Add(b, Vector3Scale(side, wb)), b1 = Vector3Subtract(b, Vector3Scale(side, wb));
@@ -1242,8 +1312,10 @@ static void plhd_post(PLHD* hd) {
 }
 
 static void plhd_composite(PLHD* hd) {
-    float exposure = 1.1f; float res[2] = {(float)hd->w, (float)hd->h};
+    float flat = hd->style == 1 ? 1.0f : 0.0f;
+    float exposure = flat > 0 ? 1.0f : 1.1f; float res[2] = {(float)hd->w, (float)hd->h};
     BeginShaderMode(hd->composite);
+    SetShaderValue(hd->composite, hd->cp_flat, &flat, SHADER_UNIFORM_FLOAT);
     SetShaderValue(hd->composite, hd->cp_exposure, &exposure, SHADER_UNIFORM_FLOAT);
     SetShaderValue(hd->composite, hd->cp_time, &hd->time, SHADER_UNIFORM_FLOAT);
     SetShaderValue(hd->composite, hd->cp_res, res, SHADER_UNIFORM_VEC2);
@@ -1478,12 +1550,27 @@ static void plhd_frame(PLHD* hd, Camera3D cam, const PLDrawState* s, const Plane
     hd->time += fdt;
     plhd_update_dust(hd, s, fdt, geom->side);
     plhd_contact_puffs(hd, s, geom);
-    plhd_draw_scene(hd, cam, s, geom);
-    plhd_post(hd);
-    BeginDrawing();
-    ClearBackground(BLACK);
-    plhd_composite(hd);
-    plhd_hud(hd, s, geom);
+    int from = hd->style, to = hd->style_to; float f = plhd_clampf(hd->fade, 0, 1);
+    if (f <= 0 || f >= 1 || from == to) {
+        hd->style = f >= 1 ? to : from;
+        plhd_draw_scene(hd, cam, s, geom);
+        plhd_post(hd);
+        BeginDrawing();
+        ClearBackground(BLACK);
+        plhd_composite(hd);
+    } else {   // both styles, blended
+        Rectangle src = {0, 0, (float)hd->w, -(float)hd->h};
+        hd->style = from; plhd_draw_scene(hd, cam, s, geom); plhd_post(hd);
+        BeginTextureMode(hd->mix_a); plhd_composite(hd); EndTextureMode();
+        hd->style = to; plhd_draw_scene(hd, cam, s, geom); plhd_post(hd);
+        BeginTextureMode(hd->mix_b); plhd_composite(hd); EndTextureMode();
+        BeginDrawing();
+        ClearBackground(BLACK);
+        DrawTextureRec(hd->mix_a.texture, src, (Vector2){0, 0}, WHITE);
+        DrawTextureRec(hd->mix_b.texture, src, (Vector2){0, 0}, Fade(WHITE, f * f * (3 - 2 * f)));
+    }
+    hd->style = from;
+    if (hd->hud_lab) plhd_lab_hud(hd, cam, s, geom); else plhd_hud(hd, s, geom);
     EndDrawing();
 }
 

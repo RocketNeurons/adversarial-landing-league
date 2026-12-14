@@ -5,13 +5,18 @@ observations). The trace holds 48 float32 values per step:
 
     python obs_to_trace.py RUN.npz LANE OUT.bin [--severity 0.5]  # LANE -1: a typical landing
 
+--batch FILE also writes every lane of the run for the laboratory view (hd_replay --batch):
+8 float32 values per step and lane, position, quaternion wxyz and state (1 flying, 2 landed,
+3 failed), with the lanes that landed taken from --outcomes, the evaluation JSON of the run.
+
 Trace fields: 0:3 position, 3:7 quaternion wxyz, 7:10 velocity, 10:13 body rate, 13 mass,
 14 main thrust (N), 15:18 adversary force (world), 18:21 adversary torque (body), 21:23 main
-and RCS health, 23 misalignment (deg), 24:26 gimbal, 26 step, 27 severity, 28:44 RCS firing,
-44:48 foot contacts. Observation scales as in docs/environment.md (section 10). Foot contacts
+and RCS health, 23 misalignment (deg), 24:26 gimbal, 26 step, 27 severity, 28:44 RCS thrusters
+(1 firing, 0 idle, -1 switched off by an outage), 44:48 foot contacts. Observation scales as in docs/environment.md (section 10). Foot contacts
 come from the body pose and the leg layout (feet at (+-4, +-4, -3.5) m).
 """
 import argparse
+import json
 
 import numpy as np
 
@@ -22,10 +27,16 @@ p.add_argument("out")
 p.add_argument("--severity", type=float, default=0.0)
 p.add_argument("--adv-max", type=float, default=2500.0,
                help="force and torque scale of the adversary channels")
+p.add_argument("--batch", help="also write every lane here, for the laboratory view")
+p.add_argument("--outcomes", help="evaluation JSON of the run, for the outcome of every lane")
+p.add_argument("--high", action="store_true", help="LANE -1 picks a landing that starts high")
 a = p.parse_args()
 
 d = np.load(a.run)
 OBS, ACT = d["obs"], d["act"]
+LANDED = None
+if a.outcomes:
+    LANDED = {m["lane"]: m["success_rate"] > 0.5 for m in json.load(open(a.outcomes))["lane_metrics"]}
 FEET = np.array([[sx * 4.0, sy * 4.0, -3.5] for sx in (-1, 1) for sy in (-1, 1)])
 
 
@@ -70,6 +81,9 @@ if lane < 0:
         med = np.median([abs(s["turn"]) for s in S])
         good = [s for s in S if 300 <= s["z0"] <= 700 and s["final_xy"] < 10]
         lane = min(good or S, key=lambda s: abs(abs(s["turn"]) - med))["lane"]
+        landings = [s for s in S if (LANDED[s["lane"]] if LANDED else s["final_xy"] < 10)]
+        if a.high and landings:   # the longest descent among the landings
+            lane = max(landings, key=lambda s: s["z0"])["lane"]
         print(f"median |turn| at first contact {med:.0f} deg/s over {len(S)} landings")
 s = summary(lane)
 if s:
@@ -79,13 +93,33 @@ if s:
 else:
     print(f"lane {lane}: no first contact recorded")
 
+
+def position(o):
+    """Position (m). The near-field observation (/ 50 m) is finer near the pad."""
+    r = o[:, 0:3] * 3000.0
+    near = np.abs(o[:, 57:59]).max(1) < 0.999
+    r[near, 0:2] = o[near, 57:59] * 50.0
+    return r
+
+
+if a.batch:
+    B = np.zeros((OBS.shape[0], OBS.shape[1], 8), np.float32)
+    for k in range(OBS.shape[1]):
+        ok, _ = lane_data(k)
+        m = len(ok)
+        B[:m, k, 0:3] = position(ok)
+        B[:m, k, 3:7] = ok[:, 9:13] / np.linalg.norm(ok[:, 9:13], axis=1, keepdims=True)
+        B[:m, k, 7] = 1
+        B[m:, k, :7] = B[m - 1, k, :7]
+        B[m:, k, 7] = 2 if LANDED[k] else 3
+    B.tofile(a.batch)
+    print(f"wrote {a.batch}: {OBS.shape[1]} lanes, {sum(LANDED.values())} landed")
+
 o, act = lane_data(lane)
 n = len(o)
 P = np.zeros((n, 48), np.float32)
-# The near-field position (/ 50 m) and velocity (/ 5 m/s) are finer near the ground.
-r = o[:, 0:3] * 3000.0
-near = np.abs(o[:, 57:59]).max(1) < 0.999
-r[near, 0:2] = o[near, 57:59] * 50.0
+r = position(o)
+# The near-field velocity (/ 5 m/s) is finer near the ground.
 v = o[:, 3:6] * 100.0
 slow = np.abs(o[:, 59:62]).max(1) < 0.999
 v[slow] = o[slow, 59:62] * 5.0
@@ -103,6 +137,7 @@ P[:, 26] = np.arange(n)
 P[:, 27] = a.severity
 fire = (act[:, 1:17] > 0) & (o[:, 40:56] > 0.5)
 P[1:, 28:44] = fire[:-1]  # pose k shows the RCS command applied in step k-1
+P[:, 28:44][o[:, 40:56] < 0.5] = -1  # switched off by an outage
 fz = r[:, 2:3] + np.einsum("tij,fj->tfi", rot(q), FEET)[:, :, 2]
 P[:, 44:48] = fz <= 0.05
 P.tofile(a.out)

@@ -1,5 +1,5 @@
 // Offline replay of recorded 6DOF flights through the HD renderer (or legacy).
-// Usage: hd_replay trace.bin out.mp4|- [speed] [t_start] [t_end] [--legacy] [--still t file.png ...]
+// Usage: hd_replay trace.bin out.mp4|- [speed] [t_start] [t_end] [flags], see README.md
 #define PL_ADVERSARIAL 1
 #define PL_HEALTH_OBS 1
 #define PL_LANDER_OBS_SIZE 40
@@ -37,6 +37,8 @@ int main(int argc, char** argv) {
     int legacy = 0; float still_t[16]; const char* still_f[16]; int nstill = 0;
     float cam_dist = -1, cam_el = -1, cam_az = -1;
     float pb_t = -1, pb_dur = 4; int pane = 0, outcome = 0, nominal = 0, autozoom = 0, path = 0; float end_t = 0, pf = -1, pt = -1, fps = 30;
+    const char* batch_file = NULL; int batch_n = 0, hero = 0; const char* label_policy = NULL; const char* label_source = NULL;
+    float ov_t = -1, ov_speed = 3, ov_zoom = 8, moon_alt = -1;
     for (int i = 6; i < argc; i++) {
         if (!strcmp(argv[i], "--legacy")) legacy = 1;
         else if (!strcmp(argv[i], "--still") && i + 2 < argc) { still_t[nstill] = atof(argv[i+1]); still_f[nstill++] = argv[i+2]; i += 2; }
@@ -49,6 +51,11 @@ int main(int argc, char** argv) {
         else if (!strcmp(argv[i], "--pullback") && i + 2 < argc) { pb_t = atof(argv[i+1]); pb_dur = atof(argv[i+2]); i += 2; }
         else if (!strcmp(argv[i], "--outcome") && i + 2 < argc) { outcome = atoi(argv[i+1]); end_t = atof(argv[i+2]); i += 2; }
         else if (!strcmp(argv[i], "--fps") && i + 1 < argc) { fps = atof(argv[i+1]); i += 1; }
+        else if (!strcmp(argv[i], "--style") && i + 1 < argc) { setenv("PL_RENDER_STYLE", argv[i+1], 1); i += 1; }
+        else if (!strcmp(argv[i], "--batch") && i + 3 < argc) { batch_file = argv[i+1]; batch_n = atoi(argv[i+2]); hero = atoi(argv[i+3]); i += 3; }
+        else if (!strcmp(argv[i], "--labels") && i + 2 < argc) { label_policy = argv[i+1]; label_source = argv[i+2]; i += 2; }
+        else if (!strcmp(argv[i], "--overview") && i + 3 < argc) { ov_t = atof(argv[i+1]); ov_speed = atof(argv[i+2]); ov_zoom = atof(argv[i+3]); i += 3; }
+        else if (!strcmp(argv[i], "--moon-below") && i + 1 < argc) { moon_alt = atof(argv[i+1]); i += 1; }
         else if (!strcmp(argv[i], "--pscale") && i + 2 < argc) { pf = atof(argv[i+1]); pt = atof(argv[i+2]); i += 2; }
     }
     PlanetaryLanding6DOF e = {0};
@@ -70,24 +77,51 @@ int main(int argc, char** argv) {
         snprintf(cmd, sizeof cmd, "ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s %dx%d -r %g -i - -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart %s", W, H, fps, argv[2]);
         out = popen(cmd, "w");
     }
+    float* batch = NULL;
+    if (hd) {
+        hd->lab_sev = trace[27]; hd->label_policy = label_policy; hd->label_source = label_source;
+        if (batch_file && batch_n > 0) {   // every flight of the batch, for the laboratory view
+            FILE* bf = fopen(batch_file, "rb"); fseek(bf, 0, SEEK_END); long bn = ftell(bf) / sizeof(float); fseek(bf, 0, SEEK_SET);
+            batch = malloc(bn * sizeof(float)); bn = fread(batch, sizeof(float), bn, bf); fclose(bf);
+            hd->swarm = batch; hd->swarm_n = batch_n; hd->swarm_T = bn / (batch_n * 8); hd->swarm_hero = hero;
+        }
+    }
     float tend = t1 < 1e8f ? t1 : (T - 1) * e.dt + 3.0f;
-    int frames = (int)((tend - t0) * fps / speed);
+    // The Moon replaces the laboratory once the lander is below moon_alt, after the overview.
+    // From 30 m down it plays in real time.
+    float t_moon = -1, t_slow = -1;
+    for (int st = 0; moon_alt > 0 && st < T; st++) {
+        if (t_moon < 0 && st * e.dt > ov_t + ov_zoom && trace[st * NF + 2] - 3.5f < moon_alt) t_moon = st * e.dt;
+        if (t_moon >= 0 && t_slow < 0 && trace[st * NF + 2] - 3.5f < 30.0f) t_slow = st * e.dt;
+    }
     int last_trail = -1, si = 0;
     if (hd && t0 > 0) {   // pre-fill the trail so a clip starting mid-flight still shows the path flown so far
         for (int st = 0; st < (int)(t0 / e.dt) && st < T; st++) { float* rr = trace + st * NF; plhd_push_trail(hd, rr); }
         last_trail = (int)(t0 / e.dt) - 1;
     }
-    for (int k = 0; k <= frames; k++) {
-        float tsim = t0 + k * speed / fps;
+    float az0 = c->cam_azimuth;
+    for (float tsim = t0; tsim <= tend; ) {
         row_to_env(&e, tsim / e.dt);
+        // Overview first: every flight at ov_speed until ov_t, then the camera closes in on this one.
+        float u = 1, spd = speed;
+        if (ov_t >= 0) {
+            u = fminf(fmaxf((tsim - ov_t) / ov_zoom, 0.0f), 1.0f); u = u * u * (3 - 2 * u);
+            spd = ov_speed + (speed - ov_speed) * u;
+        }
+        if (t_slow >= 0 && tsim > t_slow) spd += (1 - spd) * fminf((tsim - t_slow) / 3.0f, 1.0f);
         if (legacy) {
             c_render(&e);   // legacy path (also waits dt; fine offline)
         } else {
             PLDrawState s; plhd_capture(&e, &s); s.t = (outcome && tsim > end_t) ? end_t : tsim;   // clock stops at termination
             if (nominal) s.has_ext = 0;
+            int row = (int)(tsim / e.dt); if (row > T - 1) row = T - 1;
+            for (int j = 0; j < 16; j++) s.rcs_failed[j] = trace[row * NF + 28 + j] < -0.5f;
+            hd->swarm_t = tsim / e.dt; hd->overview = 1 - u; hd->lab_speed = spd;
+            if (t_moon >= 0) { hd->style_to = 0; hd->fade = (tsim - t_moon) / 1.5f; }
             if (autozoom) {   // wide while high (whole path in view), close for touchdown
                 float alt = fmaxf(s.r[2] - 3.5f, 0.0f);
                 c->cam_distance = 34.0f + 0.30f * alt; c->cam_elevation = 0.20f + 0.10f * fminf(alt / 900.0f, 1.0f);
+                if (hd->hud_lab) c->cam_distance = 30.0f + 0.10f * alt;   // the laboratory shows the lander from close
             }
             if (s.step != last_trail) { plhd_push_trail(hd, s.r); last_trail = s.step; }
             Vector3 tgt = {s.r[0], s.r[1], s.r[2]};
@@ -103,16 +137,24 @@ int main(int argc, char** argv) {
                 tgt = Vector3Lerp(tgt, mid, kk);
                 c->cam_elevation = (1 - u) * c->cam_elevation + u * 0.06f;
             }
+            if (ov_t >= 0) {   // from the whole cone, slowly turning, to this lander seen from close
+                Vector3 mid = {0, 0, 0.44f * hd->cone_z};
+                tgt = Vector3Lerp(mid, tgt, u);
+                c->cam_distance = expf((1 - u) * logf(1.62f * hd->cone_z) + u * logf(c->cam_distance));
+                c->cam_elevation = (1 - u) * 0.10f + u * c->cam_elevation;
+                c->cam_azimuth = az0 - 0.016f * fmaxf(ov_t + ov_zoom - tsim, 0.0f);
+            }
             pl_update_camera(c, tgt);
             float gz = plhd_height(c->camera.position.x, c->camera.position.y) + 1.5f;
             if (c->camera.position.z < gz) c->camera.position.z = gz;
-            plhd_frame(hd, c->camera, &s, &e, speed / fps);
+            plhd_frame(hd, c->camera, &s, &e, spd / fps);
         }
         if (out) { unsigned char* px = rlReadScreenPixels(W, H); fwrite(px, 1, W * H * 4, out); RL_FREE(px); }
         while (si < nstill && tsim >= still_t[si]) {
             Image im = LoadImageFromScreen(); ExportImage(im, still_f[si]); UnloadImage(im); si++;
         }
         if (!out && si >= nstill) break;
+        tsim += spd / fps;
     }
     if (out) pclose(out);
     close_client(c);
